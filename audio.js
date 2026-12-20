@@ -2,6 +2,7 @@
   "use strict";
   let ctx = null;
   let fuente = null;
+  let audioEl = null;
 
   function ac() {
     const C = window.AudioContext || window.webkitAudioContext;
@@ -20,6 +21,27 @@
       }
       fuente = null;
     }
+    if (audioEl) {
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      } catch {
+        /* ya parado */
+      }
+      audioEl = null;
+    }
+  }
+
+  function reproducirArchivo(url) {
+    cortar();
+    if (audioEl) {
+      audioEl.pause();
+      audioEl = null;
+    }
+    if (!url) return false;
+    audioEl = new Audio(url);
+    audioEl.play().catch(() => {});
+    return true;
   }
 
   function reproducir(muestras, fs) {
@@ -47,5 +69,5 @@
     return true;
   }
 
-  globalThis.AudioDSP = { reproducir, cortar };
+  globalThis.AudioDSP = { reproducir, reproducirArchivo, cortar };
 })();

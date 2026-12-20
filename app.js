@@ -101,6 +101,7 @@
   }
 
   function ir() {
+    A.cortar();
     actualizarBarraAuth();
     const h = hash();
     if (h === "registro") return pintarRegistro();
@@ -315,7 +316,7 @@
         </div>
         <div class="hero-foto-wrap">
           ${foto("hero", "hero-foto")}
-          <p class="hero-leyenda"><strong>La línea no perdona un flanco sucio.</strong> Vibración, pulsos y 60 Hz se ven, se oyen y se miden aquí.</p>
+          <p class="hero-leyenda"><strong>La línea no perdona un flanco sucio.</strong> Cada módulo empieza en la fábrica (video y sonido de planta) y recién después pasa al instrumento.</p>
         </div>
       </section>
       <div class="avance">
@@ -330,7 +331,7 @@
         <a class="tarjeta" href="#m/iir">${foto("chip")}<div class="cuerpo"><strong>El filtro en el chip</strong><span class="muted">FIR, IIR, polos y la ecuación que sí se puede defender.</span></div></a>
       </div>
       <h2>Ocho módulos</h2>
-      <p class="muted">En cada módulo lees la idea con calma (con ejemplos de planta), pruebas el caso en el laboratorio, oyes la señal si quieres, y cierras con tres preguntas. Oppenheim queda de referencia; aquí el foco es el oficio del instrumentista.</p>
+      <p class="muted">En cada módulo: ver y oír la nave, leer el oficio, y recién entonces el registro DSP. Oppenheim queda de referencia; el foco es el instrumentista en planta.</p>
       <div class="acciones">
         <a class="btn" href="#m/sensor">Empezar por el muestreo</a>
         <a class="btn linea" href="#csv">Cargar un CSV</a>
@@ -343,7 +344,7 @@
     setNav("modulos");
     vista.innerHTML = `
       <h1>Módulos</h1>
-      <p class="lead">Del sensor al número, del ruido al filtro, y al final sabes <em>por qué</em> elegiste un FIR y no un notch. Puedes ir al laboratorio cuando quieras; estos ocho textos te dan el hilo conductor.</p>
+      <p class="lead">Los ocho módulos empiezan en fábrica: video de máquina en marcha y sonido de nave. Después ves lo que mediría el instrumento. El laboratorio no sustituye la planta; la traduce.</p>
       <div class="rejilla">
         ${MODULOS.map(
           (m) => `
@@ -362,6 +363,7 @@
 
   function pintarModulo(id) {
     const m = MODULOS.find((x) => x.id === id) || MODULOS[0];
+    const planta = (globalThis.PlantaDSP && globalThis.PlantaDSP[m.id]) || null;
     setNav("modulos");
     const cuerpo = m.secciones
       ? m.secciones
@@ -371,26 +373,37 @@
           )
           .join("")
       : (m.teoria || []).map((t) => `<p class="cuerpo">${t}</p>`).join("");
+    const escena = planta
+      ? `<section class="escena-planta">
+        <p class="kicker">En la fábrica, ahora</p>
+        <h2>${planta.titulo}</h2>
+        <figure class="planta-media">
+          <video id="vid-planta" playsinline loop muted poster="${planta.poster}" src="${planta.video}"></video>
+          <figcaption>${planta.pie}</figcaption>
+        </figure>
+        <p class="cuerpo">${planta.historia}</p>
+        <p class="nota">${planta.consejo}</p>
+        <div class="acciones">
+          <button type="button" class="btn" id="oir-planta">${planta.oir}</button>
+          <button type="button" class="btn linea" id="parar-planta">Silencio</button>
+        </div>
+      </section>`
+      : `<div class="banner">${foto(m.foto)}</div>`;
     vista.innerHTML = `
       <nav class="miga"><a href="#modulos">← Módulos</a> · ${m.n} de ${MODULOS.length}</nav>
       <p class="kicker">Módulo ${m.n}</p>
       <h1>${m.titulo}</h1>
       <p class="lead">${m.gancho}</p>
       ${m.intro ? `<p class="mod-intro">${m.intro}</p>` : ""}
-      ${m.ritmoModulo ? `<p class="ritmo">${m.ritmoModulo}</p>` : `<p class="ritmo">Lee con calma; puedes parar y volver al laboratorio cuando quieras.</p>`}
-      <div class="banner">${foto(m.foto)}</div>
+      ${m.ritmoModulo ? `<p class="ritmo">${m.ritmoModulo}</p>` : `<p class="ritmo">Lee con calma; primero la fábrica, después el instrumento.</p>`}
+      ${escena}
       <div class="bloque lectura">${cuerpo}${m.cierre ? `<p class="cuerpo cierre">${m.cierre}</p>` : ""}</div>
-      <div class="bloque en-planta">
-        <h2 class="mod-h3">En planta</h2>
-        <p class="cuerpo">${m.vida}</p>
-        ${m.vidaConsejo ? `<p class="nota">${m.vidaConsejo}</p>` : ""}
-      </div>
       <div class="bloque">
-        <h2>Pruébalo en el laboratorio</h2>
-        <p class="cuerpo">${m.labGuia || "Se abre el escenario de este módulo. Mira forma de onda y espectro; si puedes, oye la señal antes del filtro."}</p>
+        <h2>Lo que vería el instrumento</h2>
+        <p class="cuerpo">${m.labGuia || "Esto ya no es la nave: es el registro que guarda el analizador o el PLC. Compáralo con lo que oíste arriba."}</p>
         <div class="acciones">
-          <button type="button" class="btn" id="abrir-lab-mod">Correr el caso</button>
-          <button type="button" class="btn linea" id="oir-caso">Oír la señal sucia</button>
+          <button type="button" class="btn" id="abrir-lab-mod">Abrir laboratorio de este caso</button>
+          <button type="button" class="btn linea" id="oir-caso">Oír el registro (DSP)</button>
         </div>
         <div id="mini-plot"></div>
       </div>
@@ -410,7 +423,20 @@
     const caso = M.generarEscenario({ escenario: m.labEscenario, fs: 2000, seed: 11, dur: 0.2 });
     const plot = G.crearCanvas(document.getElementById("mini-plot"), 200);
     G.dibujarSerie(plot, [{ pts: G.ptsDe(caso.t, caso.medida), color: "#c45c26" }], { ejeY: "medida" });
+    const vid = document.getElementById("vid-planta");
+    if (vid) {
+      vid.play().catch(() => {});
+    }
+    document.getElementById("oir-planta")?.addEventListener("click", () => {
+      if (vid) {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      }
+      A.reproducirArchivo(planta.audio);
+    });
+    document.getElementById("parar-planta")?.addEventListener("click", () => A.cortar());
     document.getElementById("abrir-lab-mod").onclick = () => {
+      A.cortar();
       estado.lab.escenario = m.labEscenario;
       location.hash = "#lab";
     };

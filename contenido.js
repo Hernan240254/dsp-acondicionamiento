@@ -28,7 +28,7 @@
       intro:
         "Antes de los filtros digitales hay que fijar qué entra al programa: una lista de números x[n], no la curva continua x(t). El muestreo define lo que podrás recuperar después; un filtro mal elegido puede arreglar ruido, pero no borra un error de alias. No hace falta correr: este módulo solo arma el vocabulario que usarás en planta.",
       ritmoModulo:
-        "Si un término suena raro, quédate con la imagen del osciloscopio y vuelve al texto después de ver una gráfica.",
+        "Si un término suena raro, oye primero la nave y vuelve al texto después de ver el registro del instrumento.",
       secciones: [
         {
           titulo: "De x(t) a x[n]",
@@ -58,7 +58,7 @@
         "En el banco, si el trazo del osciloscopio trae dientes o líneas en el espectro que no cuadran con el giro del motor, revisa fs y el filtro de entrada antes de discutir Butterworth. Un filtro digital solo limpia lo que ya quedó bien muestreado.",
       vidaConsejo: "Si las frecuencias no tienen sentido físico, sospecha muestreo o alias primero.",
       labGuia:
-        "Corre el caso de abajo y mira la forma de onda. Abre el laboratorio: cambia fs y compara el espectro. Pulsa Oír la señal sucia para relacionar oído y gráfica.",
+        "Esto ya es el registro del instrumento, no la nave. Cambia fs y mira el espectro: si las frecuencias no cuadran con el giro que viste arriba, sospecha muestreo.",
       labEscenario: "instrumento",
       quiz: [
         { p: "Con fs = 2 kHz, ¿cuál es Nyquist?", ok: 1, ops: ["2 kHz", "1 kHz", "500 Hz"] },
@@ -103,7 +103,7 @@
         "Cuando al arrancar el variador el encoder pierde pulsos o el acelerómetro se inunda, el HMI puede seguir mostrando OK. El problema suele estar en la línea de señal, la tierra o el acoplamiento del VFD, no en la pantalla.",
       vidaConsejo: "Mira el espectro antes de subir la ganancia a ciegas: si crece todo el ruido, solo amplificas el problema.",
       labGuia:
-        "Abre el escenario vibración de motor: verás el tono de red mezclado con la componente de giro. En el laboratorio prueba familia notch en 60 Hz y compara espectro antes y después. Oye cómo baja el zumbido.",
+        "Registro de vibración sucio: red + eje. Prueba notch 60 Hz y compara con el zumbido que oíste en la fábrica. El oído oye todo junto; el espectro separa.",
       labEscenario: "vibracion",
       quiz: [
         { p: "Un tono de 60 Hz se ataca mejor con…", ok: 1, ops: ["Un FIR de orden 4", "Un notch IIR", "Subir la ganancia"] },
@@ -148,7 +148,7 @@
         "Si el técnico dice que el encoder falla solo cuando filtras, sospecha fase: prueba FIR frente a IIR en el mismo registro y compara el ancho del flanco en el osciloscopio.",
       vidaConsejo: "Más orden FIR = más retardo y más CPU; no subas el orden si no lo justifica el espectro.",
       labGuia:
-        "Usa escenario pulsos. En el laboratorio elige familia FIR, ventana Hamming y sube o baja el orden: mira si el pulso sigue nítido en tiempo y si el espectro hace lo que necesitas.",
+        "Tren de pulsos como el del encoder en esa línea. FIR Hamming: el flanco debe seguir siendo flanco, como el golpe que oíste en planta.",
       labEscenario: "pulsos",
       quiz: [
         { p: "FIR significa…", ok: 0, ops: ["Respuesta finita al impulso", "Filtro infinito recursivo", "Frecuencia instantánea real"] },
@@ -193,7 +193,7 @@
         "En tablero, quitar 60 Hz con un notch de dos polos suele bastar para ver de nuevo el pico de 1x en el espectro del motor. No hace falta un FIR enorme si la fase del pulso no es el problema del momento.",
       vidaConsejo: "Revisa en el plano Z después de cambiar Q o orden: un notch muy agresivo puede acercarse al borde de estabilidad.",
       labGuia:
-        "Prueba escenario tono o vibración con familia notch en 60 Hz. Cambia Q y orden; observa Bode y polos. Compara Butterworth pasabajos frente a notch cuando la interferencia es solo la red.",
+        "El zumbido de la nave, ya muestreado. Notch en 60 Hz y mira polos. Si el caso de hoy fueran pulsos, este no sería el primer filtro.",
       labEscenario: "tono",
       quiz: [
         { p: "Butterworth en fc vale…", ok: 1, ops: ["0 dB", "−3 dB", "−40 dB"] },
@@ -238,7 +238,7 @@
         "En ronda de planta nadie pide un nombre de filtro por moda: piden si el pico creció respecto al mes pasado y si es mecánico o eléctrico. El espectro antes y después del acondicionamiento responde eso.",
       vidaConsejo: "Anota rpm, punto de medida y fs en la misma hoja que la gráfica; sin contexto el pico no se defiende.",
       labGuia:
-        "Escenario vibración: verás 1× mezclado con red. Prueba notch 60 Hz y mira si reaparece el pico de giro. Descarga memoria de cálculo si quieres archivar la corrida.",
+        "Mismo motor de 1800 rpm: 30 Hz tapado por 60 Hz. Notch y busca el 1×. Anota rpm como en ronda de planta.",
       labEscenario: "vibracion",
       quiz: [
         { p: "1800 rpm equivalen a…", ok: 0, ops: ["30 Hz", "1800 Hz", "60 Hz"] },
@@ -283,7 +283,7 @@
         "El operador ve la máquina moverse bien; el programa de velocidad muestra valores locos. Casi siempre la vista debe ir al cable del encoder y al espectro de la línea, no a la animación de la pantalla.",
       vidaConsejo: "Graba un tramo de pocos segundos al arranque y compáralo con marcha estable: el defecto suele estar en el transitorio.",
       labGuia:
-        "Escenario pulsos: mira el mini-gráfico y abre el laboratorio con FIR Hamming. Luego repite con IIR y observa si el flanco se redondea. Oye la señal si te ayuda a notar el ensuciamiento.",
+        "El HMI «se veía bien»; este es el tren sucio. FIR vs IIR: no dejes que el flanco se acueste.",
       labEscenario: "pulsos",
       quiz: [
         { p: "Un pulso, en frecuencia…", ok: 2, ops: ["Es un solo tono", "No tiene espectro", "Ocupa una banda ancha"] },
@@ -328,7 +328,7 @@
         "Cuando el técnico experimentado habla de ver la envolvente, no está siendo poético: está aplicando rectificación y pasabajos sobre una banda donde espera golpes repetidos del rodamiento.",
       vidaConsejo: "La envolvente complementa el espectro; no reemplaza el notch de 60 Hz si la red sigue dominando.",
       labGuia:
-        "Ve a la sección Modulación del menú: prueba AM con distinto índice y mira cómo se recupera la envolvente. Relaciona eso con rectificar y pasabajos en un registro de vibración filtrado por banda.",
+        "El golpeteo que oíste en la nave, ahora como AM: rectifica y pasabajos. También está en el menú Modulación.",
       labEscenario: "vibracion",
       quiz: [
         { p: "En AM, el mensaje viaja en…", ok: 0, ops: ["La envolvente", "Solo la fase", "El orden del FIR"] },
@@ -373,7 +373,7 @@
         "En posgrado o en reunión de planta, la pregunta incómoda es siempre: por qué este y no el otro. Si la respuesta es intuición, no defiendes la parada ni el cobro del servicio.",
       vidaConsejo: "Usa el selector, lleva el resultado al laboratorio, mide SNR antes/después y archiva el JSON de memoria.",
       labGuia:
-        "Abre Elegir filtro: rellena escenario tono de red con fase no obligatoria y luego repite marcando fase lineal sí; compara descartes. Lleva la recomendación al laboratorio con el botón correspondiente.",
+        "Ya oíste la planta. Ahora aplica reglas: red sin fase lineal vs pulsos con fase lineal. Compara descartes y llévalo al laboratorio.",
       labEscenario: "vibracion",
       quiz: [
         { p: "El selector de esta app…", ok: 1, ops: ["Pide el filtro a una IA", "Aplica reglas deterministas", "Copia un catálogo comercial"] },

@@ -17,4 +17,10 @@
 | assets/mundo/motor-gris.jpg | Unsplash photo-1563456021008-5cd6ac7c005d | Máquina |
 | assets/mundo/fabrica-pexels.jpg | Pexels 1267338 | Nave / montacargas |
 
-Unsplash License y Pexels License: uso libre, también comercial, sin obligación de atribución. Se deja constancia igual.
+| assets/planta/motor-linea-360.mp4 | Mixkit 17341 «Factory machine working» | Escena de línea |
+| assets/planta/nave-metal-360.mp4 | Mixkit 17025 «Machine working on a metallurgic factory» | Nave |
+| assets/planta/hum-industrial.mp3 | Mixkit SFX 2139 industrial hum loop | Oír planta |
+| assets/planta/nave-maquinaria.mp3 | Mixkit SFX 803 machinery ambience | Oír nave |
+| assets/planta/maquina-fuerte.mp3 | Mixkit SFX 823 loud construction machine | Arranque / golpes |
+
+Unsplash License y Pexels License: uso libre, también comercial, sin obligación de atribución. Mixkit License: uso libre en proyectos. Se deja constancia igual.
