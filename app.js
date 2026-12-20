@@ -864,9 +864,9 @@
         <p>Material de estudio. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
         <p><strong>Entrar / Crear cuenta</strong> dejan progreso y bitácora en este navegador. Lee <a href="#legal">términos y privacidad</a>.</p>
         <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
-        <h2>Compartir como el enlace de Intro</h2>
-        <p>Tu curso de Intro (<code>introduccion-al-analisiscxrb.webapp-project.com</code>) está en <strong>Nubbo</strong> (webapp-project). Esta app puede publicarse igual: sube la carpeta a Nubbo o usa <strong>Netlify Drop</strong> / GitHub Pages — ver <code>COMPARTIR.md</code> en la carpeta del proyecto.</p>
-        <p>Enlace temporal sin subir archivos: ejecuta <code>compartir-internet.ps1</code> (túnel mientras la ventana siga abierta).</p>
+        <h2>Enlace para tu sobrino (sin depender de tu PC)</h2>
+        <p><strong><a href="https://hernan240254.github.io/dsp-acondicionamiento/" target="_blank" rel="noopener">https://hernan240254.github.io/dsp-acondicionamiento/</a></strong> — cópialo y envíalo por WhatsApp. Está en internet como la Intro de señales; no necesitas tener <code>Abrir.bat</code> corriendo.</p>
+        <p>En tu PC sigues usando el acceso del Escritorio o <code>Abrir.bat</code>. Para pruebas rápidas solo en casa: <code>compartir-internet.ps1</code> (túnel temporal).</p>
         <p>PC: Abrir.bat · misma WiFi: Abrir-Red.bat · PWA en el teléfono.</p>
       </div>
     `;
