@@ -969,32 +969,30 @@
     const form = C.formularioOpinion;
     vista.innerHTML = `
       <h1>Uso y compartir</h1>
+      <div class="bloque">
+        <p>Material de estudio. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
+        <p><strong>Entrar / Crear cuenta</strong> (opcional) guarda progreso y bitácora <strong>solo en este navegador</strong>. Lee <a href="#legal">términos y privacidad</a>.</p>
+        <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
+        <h2>Enlace del laboratorio</h2>
+        <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
+        <p class="cuerpo muted">En el móvil: menú del navegador (⋮) → <strong>Añadir a pantalla de inicio</strong> para abrirlo como app. En el PC basta con guardar el enlace en favoritos.</p>
+      </div>
       <div class="bloque prueba-publica">
-        <h2>Prueba exploratoria (visitas e interés)</h2>
-        <p class="cuerpo">Esta versión está en internet para que entren sin tu PC, prueben el laboratorio y —si quieren— te digan si vale la pena seguir. No es venta todavía: es <strong>escuchar</strong>.</p>
-        <h3 class="mod-h3">1. Comparte un enlace</h3>
-        <p class="cuerpo muted">Usa el que encaje con el canal; así sabremos de dónde vinieron (cuando activemos contador de visitas).</p>
+        <h2>Prueba abierta</h2>
+        <p class="cuerpo">Laboratorio gratuito en la web: practica módulos y el laboratorio. No es producto pagado; estamos escuchando si conviene ampliarlo.</p>
+        <h3 class="mod-h3">Compartir</h3>
+        <p class="cuerpo muted">Copia el enlace que mejor encaje con el canal (ayuda a saber de dónde llega la visita).</p>
         <ul class="lista-enlaces">
           <li><strong>WhatsApp:</strong> <a href="${utm("whatsapp")}" target="_blank" rel="noopener">${utm("whatsapp")}</a></li>
           <li><strong>LinkedIn / red:</strong> <a href="${utm("linkedin")}" target="_blank" rel="noopener">${utm("linkedin")}</a></li>
           <li><strong>Correo:</strong> <a href="${utm("email")}" target="_blank" rel="noopener">${utm("email")}</a></li>
         </ul>
-        <h3 class="mod-h3">2. Pide opinión (2 minutos)</h3>
+        <h3 class="mod-h3">Tu opinión (2 minutos)</h3>
         ${
           form
-            ? `<p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>`
-            : `<p class="cuerpo">El formulario Google se activará en cuanto tengas el enlace corto (guía en <code>docs/PRUEBA-EXPLORATORIA.md</code> en el proyecto). Mientras, pide en el mensaje: «Cuéntame qué te pareció en dos líneas».</p>`
+            ? `<p class="cuerpo">Si probaste el laboratorio, cuéntanos qué te pareció:</p><p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>`
+            : `<p class="cuerpo">Próximamente habrá un formulario corto de opinión. Mientras tanto, puedes escribir dos líneas por el canal donde recibiste el enlace.</p>`
         }
-        <h3 class="mod-h3">3. Qué mirar tú</h3>
-        <p class="cuerpo">Respuestas del formulario; si alguien crea cuenta, su avance en <strong>Perfil</strong> (en su navegador). Visitas globales: opcional con GoatCounter (véase la misma guía).</p>
-      </div>
-      <div class="bloque">
-        <p>Material de estudio. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
-        <p><strong>Entrar / Crear cuenta</strong> dejan progreso y bitácora en este navegador. Lee <a href="#legal">términos y privacidad</a>.</p>
-        <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
-        <h2>Enlace base (sin etiqueta)</h2>
-        <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
-        <p>En tu PC: acceso del Escritorio o <code>Abrir.bat</code>. En el Samsung: Chrome → añadir a pantalla de inicio. Guía completa: <code>docs/PRUEBA-EXPLORATORIA.md</code>.</p>
       </div>
     `;
   }
