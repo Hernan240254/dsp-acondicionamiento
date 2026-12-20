@@ -8,8 +8,9 @@ Sí, con el **mismo tipo de idea**, pero hay dos caminos:
 
 | Camino | Enlace ejemplo | Qué es |
 |--------|----------------|--------|
-| **Nubbo / webapp-project.com** | `https://introduccion-al-analisiscxrb.webapp-project.com` | La Intro que compartiste con tu sobrino salió de **Nubbo** (Totalum). Es hospedaje en su nube. Esta app DSP está en **tu PC** (`C:\Proyectos\...`); no está en Nubbo hasta que la publiques allí o la subas a otro hosting. |
-| **Netlify / GitHub Pages** | `https://algo.netlify.app` | Igual que en `analisis-senales-intro`: la carpeta es HTML+JS estática. Arrastra la carpeta a [Netlify Drop](https://app.netlify.com/drop) o sube a GitHub Pages. El sobrino entra por HTTPS; **Crear cuenta** y **Entrar** siguen guardando datos **en su navegador** (sin servidor de usuarios todavía). |
+| **Enlace publicado (GitHub Pages)** | **https://hernan240254.github.io/dsp-acondicionamiento/** | Esta es la copia en internet: tu sobrino entra cuando quiera sin que tengas el PC encendido. Mismo tipo de idea que el enlace de Intro, pero hospedado en GitHub. |
+| **Nubbo / webapp-project.com** | `https://introduccion-al-analisiscxrb.webapp-project.com` | La Intro salió de **Nubbo** (créditos). Ya no hace falta para DSP: usamos GitHub Pages. |
+| **Netlify Drop** (manual) | `https://algo.netlify.app` | Alternativa si algún día quieres otro dominio: arrastra la carpeta a [Netlify Drop](https://app.netlify.com/drop). |
 | **Túnel temporal** | `https://....loca.lt` | Ejecuta **`compartir-internet.ps1`**. Mientras la ventana siga abierta, el enlace funciona. Para prueba rápida, no para venta. |
 
 Para **monetización seria** más adelante hará falta hosting fijo + política de privacidad publicada + (si cobras) login en servidor o pasarela de pago. La app ya lleva cuentas locales, auditoría en el navegador y pantallas legales para subir de nivel.
