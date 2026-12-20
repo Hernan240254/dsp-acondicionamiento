@@ -333,7 +333,7 @@
           <h1>Acondicionar la señal <span>antes</span> de creerla</h1>
           <p class="lead">Aquí aprendes a <strong>acondicionar</strong> una señal antes de confiar en ella: quitar el 60&nbsp;Hz de la red, no deformar el pulso del encoder, ver si un pico es el eje del motor o solo ruido eléctrico. Cada gráfica y cada coeficiente salen del motor DSP-ACOND (cálculo fijo y repetible), no de un texto generado.</p>
           <div class="acciones">
-            <a class="btn" href="#lab">Abrir laboratorio
+            <a class="btn" href="#lab">Abrir laboratorio</a>
             <a class="btn sec" href="#modulos">Seguir los módulos</a>
             <a class="btn linea" href="#selector">Elegir un filtro</a>
           </div>
@@ -343,6 +343,11 @@
           <p class="hero-leyenda"><strong>La línea no perdona un flanco sucio.</strong> Cada módulo empieza en la fábrica (video y sonido de planta) y recién después pasa al instrumento.</p>
         </div>
       </section>
+      ${
+        globalThis.ConfigPublicoDSP?.fase === "prueba-exploratoria"
+          ? `<div class="aviso-beta"><strong>Prueba abierta.</strong> Estamos midiendo si el laboratorio despierta interés. <a href="#uso">Cómo participar y compartir</a></div>`
+          : ""
+      }
       <div class="avance">
         <strong>Tu avance · ${r.n} / ${r.total} módulos</strong>
         <div class="barra" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
@@ -958,16 +963,38 @@
   function pintarUso() {
     setNav("uso");
     actualizarBarraAuth();
+    const C = globalThis.ConfigPublicoDSP || {};
+    const base = C.urlPublica || "https://hernan240254.github.io/dsp-acondicionamiento/";
+    const utm = C.enlaceConUtm || ((m) => `${base}?utm_medium=${m}`);
+    const form = C.formularioOpinion;
     vista.innerHTML = `
       <h1>Uso y compartir</h1>
+      <div class="bloque prueba-publica">
+        <h2>Prueba exploratoria (visitas e interés)</h2>
+        <p class="cuerpo">Esta versión está en internet para que entren sin tu PC, prueben el laboratorio y —si quieren— te digan si vale la pena seguir. No es venta todavía: es <strong>escuchar</strong>.</p>
+        <h3 class="mod-h3">1. Comparte un enlace</h3>
+        <p class="cuerpo muted">Usa el que encaje con el canal; así sabremos de dónde vinieron (cuando activemos contador de visitas).</p>
+        <ul class="lista-enlaces">
+          <li><strong>WhatsApp:</strong> <a href="${utm("whatsapp")}" target="_blank" rel="noopener">${utm("whatsapp")}</a></li>
+          <li><strong>LinkedIn / red:</strong> <a href="${utm("linkedin")}" target="_blank" rel="noopener">${utm("linkedin")}</a></li>
+          <li><strong>Correo:</strong> <a href="${utm("email")}" target="_blank" rel="noopener">${utm("email")}</a></li>
+        </ul>
+        <h3 class="mod-h3">2. Pide opinión (2 minutos)</h3>
+        ${
+          form
+            ? `<p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>`
+            : `<p class="cuerpo">El formulario Google se activará en cuanto tengas el enlace corto (guía en <code>docs/PRUEBA-EXPLORATORIA.md</code> en el proyecto). Mientras, pide en el mensaje: «Cuéntame qué te pareció en dos líneas».</p>`
+        }
+        <h3 class="mod-h3">3. Qué mirar tú</h3>
+        <p class="cuerpo">Respuestas del formulario; si alguien crea cuenta, su avance en <strong>Perfil</strong> (en su navegador). Visitas globales: opcional con GoatCounter (véase la misma guía).</p>
+      </div>
       <div class="bloque">
         <p>Material de estudio. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
         <p><strong>Entrar / Crear cuenta</strong> dejan progreso y bitácora en este navegador. Lee <a href="#legal">términos y privacidad</a>.</p>
         <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
-        <h2>Enlace para tu sobrino (sin depender de tu PC)</h2>
-        <p><strong><a href="https://hernan240254.github.io/dsp-acondicionamiento/" target="_blank" rel="noopener">https://hernan240254.github.io/dsp-acondicionamiento/</a></strong> — cópialo y envíalo por WhatsApp. Está en internet como la Intro de señales; no necesitas tener <code>Abrir.bat</code> corriendo.</p>
-        <p>En tu PC sigues usando el acceso del Escritorio o <code>Abrir.bat</code>. Para pruebas rápidas solo en casa: <code>compartir-internet.ps1</code> (túnel temporal).</p>
-        <p>PC: Abrir.bat · misma WiFi: Abrir-Red.bat · PWA en el teléfono.</p>
+        <h2>Enlace base (sin etiqueta)</h2>
+        <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
+        <p>En tu PC: acceso del Escritorio o <code>Abrir.bat</code>. En el Samsung: Chrome → añadir a pantalla de inicio. Guía completa: <code>docs/PRUEBA-EXPLORATORIA.md</code>.</p>
       </div>
     `;
   }

@@ -312,6 +312,23 @@ pre, .mono {
 .msg.ok { background: var(--ok-bg); color: var(--ok); }
 .msg.bad { background: var(--bad-bg); color: var(--bad); }
 
+.aviso-beta {
+  background: #fff8e6;
+  border: 1px solid #e8c98a;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+.aviso-beta a { font-weight: 600; }
+.lista-enlaces {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.1rem;
+  max-width: 100%;
+}
+.lista-enlaces li { margin: 0.5rem 0; word-break: break-all; font-size: 0.9rem; }
+.prueba-publica { border-left: 4px solid var(--marca); }
+
 @media (max-width: 820px) {
   .btn-menu { display: inline-flex; }
   .topnav {
