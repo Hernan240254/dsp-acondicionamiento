@@ -1,0 +1,31 @@
+DSP · Acondicionamiento de señales (DOR)
+
+Carpeta: C:\Proyectos\dsp-acondicionamiento
+
+Abrir en este PC:
+  Escritorio: «DSP Acondicionamiento» (acceso directo)
+  o doble clic en Abrir.bat
+  → http://127.0.0.1:3849/
+
+Cuenta (Entrar / Crear cuenta):
+  Progreso y bitácora en este navegador. Compartir por enlace: COMPARTIR.md
+
+Misma WiFi (móvil):
+  Abrir-Red.bat y copia el enlace que aparece.
+
+Si PowerShell falla:
+  Abrir-Node.bat
+
+Qué hay:
+  8 módulos con foto, teoría, laboratorio y quiz
+  Laboratorio FIR / Butterworth / Chebyshev I / notch
+  Selector determinista de filtro
+  Carga CSV
+  Modulación AM/FM/FSK/PSK
+  Memoria de cálculo JSON
+  Examen de 12 preguntas
+
+Motor: DSP-ACOND 1.0.0
+Tests: node tests/motor.test.mjs
+
+Fuera de v1: Parks-McClellan, filtros elípticos, Chebyshev II.
