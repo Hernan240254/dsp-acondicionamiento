@@ -311,13 +311,13 @@
         <h2>Qué es</h2>
         <p>Laboratorio didáctico de DSP y acondicionamiento. No sustituye normativa, curso oficial ni criterio en planta.</p>
         <h2>Cuentas</h2>
-        <p><strong>Crear cuenta</strong> y <strong>Entrar</strong> guardan nombre, correo (como identificador) y contraseña <em>hasheada</em> en <code>localStorage</code> de este navegador. No enviamos datos a un servidor en esta versión local.</p>
+        <p><strong>Crear cuenta</strong> y <strong>Entrar</strong> guardan nombre, correo (como identificador) y contraseña <em>hasheada</em> en <code>localStorage</code> de este navegador. No enviamos esos datos a un servidor del laboratorio.</p>
         <h2>Bitácora</h2>
         <p>Se registran eventos de alta, entrada, salida y exportación para que puedas auditar el uso en demos o formación. Puedes descargarla desde Perfil.</p>
         <h2>Imágenes y motor</h2>
         <p>Fotos con licencia libre (ver Uso). Cálculos con motor DSP-ACOND 1.0.0, determinista, sin IA en tiempo de ejecución.</p>
-        <h2>Monetización futura</h2>
-        <p>Para cobrar acceso al público necesitarás hosting HTTPS fijo, aviso legal visible, política de privacidad publicada y (recomendado) autenticación en servidor o pasarela. Esta app ya prepara las pantallas y la bitácora local; el siguiente paso es desplegarla como hiciste con Intro.</p>
+        <h2>Acceso</h2>
+        <p>El laboratorio web es gratuito y de estudio. No sustituye formación reglada ni el criterio del responsable en planta.</p>
         <p><a href="#registro">Volver a crear cuenta</a> · <a href="#uso">Uso del laboratorio</a></p>
       </div>`;
   }
