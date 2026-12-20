@@ -73,8 +73,32 @@
   function marcar(id) {
     const p = prog();
     p.modulos = p.modulos || {};
-    p.modulos[id] = true;
+    if (p.modulos[id]) return;
+    p.modulos[id] = { ok: true, ts: Date.now() };
     guardar(p);
+    Auth?.auditar?.("modulo_completo", { id, modulo: id });
+  }
+
+  function idxModulo(id) {
+    return MODULOS.findIndex((x) => x.id === id);
+  }
+
+  function navModulo(m) {
+    const i = idxModulo(m.id);
+    const prev = i > 0 ? MODULOS[i - 1] : null;
+    const next = i >= 0 && i < MODULOS.length - 1 ? MODULOS[i + 1] : null;
+  return `<nav class="mod-nav" aria-label="Recorrido del curso">
+      ${
+        prev
+          ? `<a class="mod-nav-prev" href="#m/${prev.id}">← Módulo ${prev.n}: ${prev.titulo}</a>`
+          : "<span></span>"
+      }
+      ${
+        next
+          ? `<a class="btn sec mod-nav-next" href="#m/${next.id}">Siguiente: ${next.titulo} →</a>`
+          : `<a class="btn sec mod-nav-next" href="#examen">Examen final →</a>`
+      }
+    </nav>`;
   }
   function resumen() {
     const total = MODULOS.length;
@@ -408,7 +432,8 @@
         <div id="mini-plot"></div>
       </div>
       <div class="bloque quiz" id="quiz">
-        <h2>Tres preguntas</h2>
+        <h2>Comprueba lo que aprendiste</h2>
+        <p class="cuerpo muted">Responde las tres. Cuando aciertes todas, el módulo se guarda en tu avance y aparece el botón para seguir.</p>
         ${m.quiz
           .map(
             (q, i) => `
@@ -417,8 +442,22 @@
         `
           )
           .join("")}
-        <p id="quiz-msg" class="muted"></p>
+        <p id="quiz-msg" class="msg" hidden></p>
+        <div id="quiz-cta" class="quiz-cta" hidden>
+          <p class="kicker">Qué hacer ahora</p>
+          <p class="cuerpo"><strong>Módulo ${m.n} cerrado.</strong> Puedes pasar al siguiente o repasar el laboratorio.</p>
+          <div class="acciones">
+            ${
+              idxModulo(m.id) < MODULOS.length - 1
+                ? `<a class="btn" id="quiz-sig" href="#m/${MODULOS[idxModulo(m.id) + 1].id}">Siguiente módulo →</a>`
+                : `<a class="btn" href="#examen">Ir al examen →</a>`
+            }
+            <a class="btn sec" href="#modulos">Ver todos los módulos</a>
+            <a class="btn linea" href="#lab">Abrir laboratorio</a>
+          </div>
+        </div>
       </div>
+      ${navModulo(m)}
     `;
     const caso = M.generarEscenario({ escenario: m.labEscenario, fs: 2000, seed: 11, dur: 0.2 });
     const plot = G.crearCanvas(document.getElementById("mini-plot"), 200);
@@ -442,6 +481,44 @@
     };
     document.getElementById("oir-caso").onclick = () => A.reproducir(caso.medida, caso.fs);
     const aciertos = {};
+    const msg = document.getElementById("quiz-msg");
+    const cta = document.getElementById("quiz-cta");
+
+    function refrescarQuiz() {
+      const total = m.quiz.length;
+      const contestadas = Object.keys(aciertos).length;
+      const nOk = Object.values(aciertos).filter(Boolean).length;
+      const listo = contestadas === total && nOk === total;
+      if (listo) {
+        marcar(m.id);
+        msg.hidden = false;
+        msg.className = "msg ok";
+        const ses = Auth?.sesion();
+        msg.innerHTML = `<strong>Módulo ${m.n} completado.</strong> Quedó en tu avance${
+          ses ? ` (cuenta ${esc(ses.email)})` : " en este navegador"
+        }.`;
+        cta.hidden = false;
+        cta.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      cta.hidden = true;
+      msg.hidden = false;
+      if (contestadas < total) {
+        msg.className = "msg";
+        msg.textContent = `Llevas ${contestadas} de ${total} preguntas respondidas. Acerta las tres para cerrar el módulo.`;
+      } else {
+        msg.className = "msg bad";
+        msg.textContent = `Tienes ${nOk} de ${total} bien. Repasa la escena de planta o el laboratorio y vuelve a intentar.`;
+      }
+    }
+
+    if (hecho(m.id)) {
+      msg.hidden = false;
+      msg.className = "msg ok";
+      msg.innerHTML = `<strong>Ya completaste este módulo.</strong> Puedes seguir al siguiente o repasar.`;
+      cta.hidden = false;
+    }
+
     document.getElementById("quiz").onclick = (ev) => {
       const b = ev.target.closest("button[data-q]");
       if (!b) return;
@@ -456,10 +533,7 @@
         b.classList.add("mal");
         aciertos[qi] = false;
       }
-      const nOk = Object.values(aciertos).filter(Boolean).length;
-      document.getElementById("quiz-msg").textContent =
-        nOk === m.quiz.length ? "Módulo cerrado. Quedó marcado en tu avance." : `${nOk} / ${m.quiz.length} bien.`;
-      if (nOk === m.quiz.length) marcar(m.id);
+      refrescarQuiz();
     };
   }
 
