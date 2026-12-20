@@ -1,45 +1,37 @@
 # ¿Me encuentra Google? (expectativas reales)
 
-## No estás alucinando
+## Respuesta corta
 
-Sí existe una **web pública** (la que ya tienes en internet). Y sí, la gente **puede** llegar por Google buscando temas como:
+La web es **pública**: no hace falta invitar a nadie para que entre quien tenga el enlace o quien llegue por un buscador.
 
-- filtro notch 60 Hz vibración motor  
-- acondicionamiento de señal industrial  
-- DSP encoder variador  
+Google **no indexa al instante**. Hace falta que conozca el sitio (Search Console + tiempo) y que el contenido encaje con lo que buscan (DSP, notch 60 Hz, vibración motor, encoder, etc.).
 
-Pero **no pasa solo** porque la página exista. Google necesita **tiempo**, **texto** que entienda y, sobre todo, **señales de que el sitio es útil** (enlaces desde otros sitios, visitas, contenido actualizado).
+## Lo que ya está en el sitio
 
-## Lo que ya hicimos en el sitio
+- Título, descripción y palabras clave orientadas al oficio.
+- `robots.txt` y `sitemap.xml`.
+- Párrafo al pie de la página con vocabulario de planta (visible para visitantes y buscadores).
+- Archivo de verificación de **Google Search Console** en la raíz del sitio publicado.
 
-- Título y descripción para buscadores.  
-- `robots.txt` y `sitemap.xml` (mapa para Google).  
-- Párrafo público al pie de la página con palabras del oficio (vibración, 60 Hz, FIR, encoder…).  
+## Paso único recomendado (una vez, ~10 min)
 
-Falta un paso **tuyo con ayuda del equipo** (5–10 min): registrar el sitio en **Google Search Console** y pedir indexación. Sin eso, Google puede tardar mucho más en enterarse.
+Seguir `PASO-1-SEARCH-CONSOLE.md` (o doble clic en **DSP Paso 1 Google** en el Escritorio si existe):
 
-## Tu situación (jubilado, poca red activa)
+1. Añadir la URL del laboratorio en Search Console.
+2. Verificar propiedad (archivo HTML ya desplegado).
+3. Enviar el mapa del sitio (`sitemap.xml`) y pedir indexación de la página principal.
 
-| Canal | Realidad |
-|-------|----------|
-| WhatsApp familiar | Sirve para **2–5 opiniones**, no para tráfico masivo. |
-| LinkedIn | Aunque la red esté quieta, **un post cada 2–3 semanas** con el enlace ayuda a Google y a 1–2 desconocidos que sí buscan. |
-| Búsqueda Google | **Lenta** (meses), visitas **pocas al inicio**, pero **posible** en temas de nicho. |
-| Foros / comentarios en blogs técnicos | Un enlace honesto (“laboratorio gratis de práctica”) a veces rinde más que mil contactos muertos. |
+El equipo puede reenviar el mapa tras cambios importantes; Hernán no memoriza rutas ni términos.
 
-No necesitas red joven ni estar “conectado”. Necesitas **constancia baja** (un canal, poco a poco) y **paciencia** con Google.
+## Expectativa realista (poca red social)
 
-## Qué sería “éxito” realista
+| Plazo | Qué es normal |
+|-------|----------------|
+| Semanas 1–4 | Sitio indexado; pocas o ninguna visita de búsqueda. |
+| Meses 2–6 | En temas de nicho, **decenas** de visitas al mes es un buen resultado sin marketing activo. |
 
-- Mes 1: indexado en Google, 0–30 visitas, 3–5 opiniones del formulario.  
-- Mes 3–6: si sigues publicando 1 texto corto en LinkedIn y mejorando la página, quizá **decenas** de visitas/mes de búsqueda, no miles.  
+No hace falta LinkedIn ni listas de contactos para que la página sea válida; solo **paciencia** con Google.
 
-Para **miles**, haría falta marketing activo, cursos en plataformas, o reseñas en Play Store — otra fase.
+## Formulario de opinión (opcional, fuera de la web)
 
-## Próximo paso recomendado (cuando quieras)
-
-1. Crear el **formulario Google** (opiniones).  
-2. **Search Console:** el equipo te guía pantalla a pantalla (sin memorizar términos).  
-3. **Un post LinkedIn** copiando el texto de `PRUEBA-EXPLORATORIA.md`.  
-
-Si solo haces una cosa: **Search Console + formulario**. El resto puede esperar.
+Si en algún momento se quiere recoger comentarios, el formulario vive en Google Forms y **no** hace falta mostrarlo en la portada ni en campañas en la app.

@@ -318,7 +318,7 @@
         <p>Fotos con licencia libre (ver Uso). Cálculos con motor DSP-ACOND 1.0.0, determinista, sin IA en tiempo de ejecución.</p>
         <h2>Monetización futura</h2>
         <p>Para cobrar acceso al público necesitarás hosting HTTPS fijo, aviso legal visible, política de privacidad publicada y (recomendado) autenticación en servidor o pasarela. Esta app ya prepara las pantallas y la bitácora local; el siguiente paso es desplegarla como hiciste con Intro.</p>
-        <p><a href="#registro">Volver a crear cuenta</a> · <a href="#uso">Uso y compartir</a></p>
+        <p><a href="#registro">Volver a crear cuenta</a> · <a href="#uso">Uso del laboratorio</a></p>
       </div>`;
   }
 
@@ -343,11 +343,6 @@
           <p class="hero-leyenda"><strong>La línea no perdona un flanco sucio.</strong> Cada módulo empieza en la fábrica (video y sonido de planta) y recién después pasa al instrumento.</p>
         </div>
       </section>
-      ${
-        globalThis.ConfigPublicoDSP?.fase === "prueba-exploratoria"
-          ? `<div class="aviso-beta"><strong>Prueba abierta.</strong> Estamos midiendo si el laboratorio despierta interés. <a href="#uso">Cómo participar y compartir</a></div>`
-          : ""
-      }
       <div class="avance">
         <strong>Tu avance · ${r.n} / ${r.total} módulos</strong>
         <div class="barra" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
@@ -965,34 +960,15 @@
     actualizarBarraAuth();
     const C = globalThis.ConfigPublicoDSP || {};
     const base = C.urlPublica || "https://hernan240254.github.io/dsp-acondicionamiento/";
-    const utm = C.enlaceConUtm || ((m) => `${base}?utm_medium=${m}`);
-    const form = C.formularioOpinion;
     vista.innerHTML = `
-      <h1>Uso y compartir</h1>
+      <h1>Uso del laboratorio</h1>
       <div class="bloque">
-        <p>Material de estudio. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
+        <p>Material de estudio gratuito en la web. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
         <p><strong>Entrar / Crear cuenta</strong> (opcional) guarda progreso y bitácora <strong>solo en este navegador</strong>. Lee <a href="#legal">términos y privacidad</a>.</p>
         <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
-        <h2>Enlace del laboratorio</h2>
+        <h2>Acceso</h2>
         <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
-        <p class="cuerpo muted">En el móvil: menú del navegador (⋮) → <strong>Añadir a pantalla de inicio</strong> para abrirlo como app. En el PC basta con guardar el enlace en favoritos.</p>
-      </div>
-      <div class="bloque prueba-publica">
-        <h2>Prueba abierta</h2>
-        <p class="cuerpo">Laboratorio gratuito en la web: practica módulos y el laboratorio. No es producto pagado; estamos escuchando si conviene ampliarlo.</p>
-        <h3 class="mod-h3">Compartir</h3>
-        <p class="cuerpo muted">Copia el enlace que mejor encaje con el canal (ayuda a saber de dónde llega la visita).</p>
-        <ul class="lista-enlaces">
-          <li><strong>WhatsApp:</strong> <a href="${utm("whatsapp")}" target="_blank" rel="noopener">${utm("whatsapp")}</a></li>
-          <li><strong>LinkedIn / red:</strong> <a href="${utm("linkedin")}" target="_blank" rel="noopener">${utm("linkedin")}</a></li>
-          <li><strong>Correo:</strong> <a href="${utm("email")}" target="_blank" rel="noopener">${utm("email")}</a></li>
-        </ul>
-        <h3 class="mod-h3">Tu opinión (2 minutos)</h3>
-        ${
-          form
-            ? `<p class="cuerpo">Si probaste el laboratorio, cuéntanos qué te pareció:</p><p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>`
-            : `<p class="cuerpo">Próximamente habrá un formulario corto de opinión. Mientras tanto, puedes escribir dos líneas por el canal donde recibiste el enlace.</p>`
-        }
+        <p class="cuerpo muted">En el móvil: menú del navegador (⋮) → <strong>Añadir a pantalla de inicio</strong> para abrirlo como app. En el PC puedes guardar el enlace en favoritos.</p>
       </div>
     `;
   }
