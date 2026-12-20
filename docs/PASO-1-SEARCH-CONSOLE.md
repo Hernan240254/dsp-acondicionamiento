@@ -23,7 +23,9 @@ Usa tu **cuenta Google** (Gmail familiar sirve). Si no tienes, el equipo te ayud
 
 ### 3. Añadir la propiedad
 
-- Tipo: **Prefijo de URL** (no “Dominio”).
+- Pulsa el botón azul grande **Añadir sitio web** (arriba, en la tarjeta gris).
+- **No uses** la sección “Nuevo” de Instagram, TikTok, X ni YouTube (eso es para redes, no para tu laboratorio).
+- Tipo: **Prefijo de URL** — pestaña de la **derecha**. **No** la de “Dominio” (izquierda): si pegas la URL entera ahí, sale “Dominio no válido”.
 - URL exacta (copiar/pegar):
 
   `https://hernan240254.github.io/dsp-acondicionamiento/`
