@@ -332,6 +332,8 @@
         <p>Fotos con licencia libre (ver Uso). Cálculos con motor DSP-ACOND 1.0.0, determinista, sin IA en tiempo de ejecución.</p>
         <h2>Acceso</h2>
         <p>El laboratorio web es gratuito y de estudio. No sustituye formación reglada ni el criterio del responsable en planta.</p>
+        <h2>Opinión y visitas</h2>
+        <p>El botón <strong>Dejar mi opinión</strong> en <a href="#uso">Uso</a> abre un formulario de Google: solo guardamos lo que tú escribes, sin cuenta en este sitio. Si activamos un contador de visitas agregadas (GoatCounter), se indica aquí; no usamos datos personales del visitante.</p>
         <p><a href="#uso">Uso del laboratorio</a></p>
       </div>`;
   }
@@ -340,6 +342,9 @@
     setNav("inicio");
     actualizarBarraAuth();
     const r = resumen();
+    const C = globalThis.ConfigPublicoDSP || {};
+    const form = C.formularioOpinion;
+    const escucha = C.escuchaActiva !== false && form;
     vista.innerHTML = `
       <section class="hero">
         <div class="hero-copy">
@@ -357,6 +362,11 @@
           <p class="hero-leyenda"><strong>Caso que se repite:</strong> motor 1800&nbsp;rpm (30&nbsp;Hz), red 60&nbsp;Hz, muestreo 2000&nbsp;Hz. Cada módulo usa esos números; el video es contexto de planta.</p>
         </div>
       </section>
+      ${
+        escucha
+          ? `<div class="aviso-beta"><strong>¿Te sirvió?</strong> Cuéntanos en unos 2 minutos (opcional) para seguir mejorando el laboratorio. <a href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a> · <a href="#uso">Compartir y más info</a></div>`
+          : ""
+      }
       <div class="avance">
         <strong>Tu avance · ${r.n} / ${r.total} módulos</strong>
         <div class="barra" aria-hidden="true"><span style="width:${r.pct}%"></span></div>
@@ -1001,6 +1011,10 @@
     actualizarBarraAuth();
     const C = globalThis.ConfigPublicoDSP || {};
     const base = C.urlPublica || "https://hernan240254.github.io/dsp-acondicionamiento/";
+    const utm = C.enlaceConUtm || ((m) => `${base}?utm_medium=${m}`);
+    const form = C.formularioOpinion;
+    const escucha = C.escuchaActiva !== false && form;
+    const gc = C.goatCounter;
     vista.innerHTML = `
       <h1>Uso del laboratorio</h1>
       <div class="bloque">
@@ -1011,6 +1025,28 @@
         <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
         <p class="cuerpo muted">En el móvil: menú del navegador (⋮) → <strong>Añadir a pantalla de inicio</strong> para abrirlo como app. En el PC puedes guardar el enlace en favoritos.</p>
       </div>
+      ${
+        escucha
+          ? `<div class="bloque prueba-publica">
+        <h2>¿Te sirvió? (escucha abierta)</h2>
+        <p class="cuerpo">Este laboratorio está en internet para que practiques sin instalar nada. Si probaste módulos o el laboratorio, puedes decir en dos minutos si te fue útil: las respuestas van a una planilla que revisamos nosotros (sin pedirte cuenta en esta web).</p>
+        <p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>
+        <h3 class="mod-h3">Compartir el enlace</h3>
+        <p class="cuerpo muted">Si compartes por un canal, estos enlaces ayudan a saber de dónde llegó quien entra (solo estadística del enlace, no datos personales).</p>
+        <ul class="lista-enlaces">
+          <li><strong>WhatsApp:</strong> <a href="${utm("whatsapp")}" target="_blank" rel="noopener">${utm("whatsapp")}</a></li>
+          <li><strong>LinkedIn / red:</strong> <a href="${utm("linkedin")}" target="_blank" rel="noopener">${utm("linkedin")}</a></li>
+          <li><strong>Correo:</strong> <a href="${utm("email")}" target="_blank" rel="noopener">${utm("email")}</a></li>
+        </ul>
+        <h3 class="mod-h3">Visitas en la página</h3>
+        <p class="cuerpo">${
+          gc
+            ? "Contamos visitas de forma agregada (sin identificar personas) con GoatCounter."
+            : "Próximo paso opcional: activar un contador de visitas agregadas (GoatCounter). Mientras tanto puedes ver en Google Search Console si Google muestra el sitio en búsquedas."
+        }</p>
+      </div>`
+          : ""
+      }
     `;
   }
 
