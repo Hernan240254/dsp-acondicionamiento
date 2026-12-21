@@ -3,37 +3,39 @@
       n: "06",
       titulo: "Pulsos y variador",
       foto: "hmi",
-      gancho: "El encoder habla a golpes; el variador puede ensuciar la línea al arrancar.",
-      ritmoModulo: "Si la pantalla miente y el PLC no, mira el cable del encoder.",
+      gancho: "El encoder es un tren de pulsos; al arrancar el variador esa línea se ensucia.",
+      ritmoModulo: "Si el HMI se ve bien y el PLC pierde cuentas, mira el cable del encoder, no la pantalla.",
       intro:
-        "Un encoder entrega pulsos digitales o trenes con flancos rápidos. Su espectro es ancho: no es un solo tono. Filtrar mal significa perder flancos (cuentas tarde) o dejar ruido (cuentas de más).",
+        "El encoder no es un tono de 30 Hz. Es un tren de subidas y bajadas. El espectro de un pulso es ancho. Filtrar mal = flancos redondeados (cuentas tarde) o ruido que parece pulso (cuentas de más).",
+      ejemplo:
+        "Misma planta: motor 1800 rpm + encoder. El HMI muestra movimiento normal. El programa de velocidad salta al arrancar el VFD. En el laboratorio: escenario Pulsos. Compara FIR (flanco nítido, un poco más tarde) e IIR (flanco más suave). El oficio es no perder el conteo.",
       secciones: [
         {
-          titulo: "Por qué el espectro es ancho",
+          titulo: "El pulso no es una senoide",
           parrafos: [
-            "Un pulso rectangular contiene muchas frecuencias. En tiempo lo importante es la anchura y la inclinación del flanco.",
-            "El PLC cuenta transiciones. Si el filtro redondea el flanco, la transición se detecta en otro instante y la velocidad calculada salta.",
+            "Un pulso rectangular tiene muchas frecuencias. En tiempo lo que importa es si el flanco sigue siendo una transición clara.",
+            "El PLC cuenta transiciones. Si el filtro las redondea, detecta el flanco en otro instante y la velocidad calculada salta.",
           ],
         },
         {
-          titulo: "FIR frente a IIR en conteo",
+          titulo: "FIR o IIR para contar",
           parrafos: [
-            "Si el instante del flanco es sagrado (posición, velocidad fina), prima un FIR de fase lineal: retrasa el tren pero no lo deforma.",
-            "Si solo necesitas saber si hay actividad y tienes poca CPU, un IIR bien diseñado puede valer, aceptando distorsión de fase en las altas frecuencias.",
+            "Posición o velocidad fina: FIR de fase lineal. Retrasa el tren; no lo deforma.",
+            "Solo «¿hay pulsos?» y poca CPU: un IIR puede servir, aceptando distorsión de fase en altas frecuencias.",
           ],
         },
         {
-          titulo: "Arranque del VFD",
+          titulo: "Arranque del variador",
           parrafos: [
-            "Al energizar el variador, corrientes de conmutación se acoplan por masa y cableado paralelo. El encoder parece fallar mientras el HMI sigue bien.",
-            "Solución de oficio: separación, blindaje, filtros en entrada del PLC y revisar dónde se referencia la masa del sensor.",
+            "Al energizar el VFD, la conmutación se acopla por masa y por cables paralelos. El encoder «falla» unos segundos; el HMI sigue tranquilo.",
+            "Oficio: separar cables, blindar, filtrar a la entrada del PLC y revisar la masa del sensor. Graba el arranque y compáralo con marcha estable.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Flanco sagrado → FIR. Arranque sucio → también mira cableado, no solo el filtro.",
       vida:
-        "El operador ve la máquina moverse bien; el programa de velocidad muestra valores locos. Casi siempre la vista debe ir al cable del encoder y al espectro de la línea, no a la animación de la pantalla.",
-      vidaConsejo: "Graba un tramo de pocos segundos al arranque y compáralo con marcha estable: el defecto suele estar en el transitorio.",
+        "La máquina se mueve bien y la velocidad en el programa no. Primero cable del encoder y espectro de esa línea.",
+      vidaConsejo: "Un tramo de pocos segundos al arranque suele mostrar el defecto; en marcha estable ya se limpió.",
       labGuia:
-        "Escenario pulsos: mira el mini-gráfico y abre el laboratorio con FIR Hamming. Luego repite con IIR y observa si el flanco se redondea. Oye la señal si te ayuda a notar el ensuciamiento.",
+        "Escenario Pulsos. FIR Hamming y luego IIR. Mira el flanco en tiempo, no solo el espectro. El pulso no debe acostarse si vas a contar.",
       labEscenario: "pulsos"

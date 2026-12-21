@@ -125,43 +125,48 @@
     {
       id: "fir",
       n: "03",
-      titulo: "FIR: la fase no se tuerce",
+      titulo: "FIR: fase lineal y forma del pulso",
       foto: "chip",
-      gancho: "Si el PLC cuenta flancos del encoder, el filtro no puede redondearlos. Ahí suele ganar un FIR.",
-      ritmoModulo: "FIR = suma de muestras de entrada, sin realimentar la salida.",
+      gancho:
+        "Cuando un algoritmo debe filtrar ruido sin distorsionar de forma asimétrica los flancos de una señal digital o un pulso, un filtro FIR simétrico suele ser la primera opción.",
       intro:
-        "Un FIR (respuesta finita al impulso) es una media ponderada de las últimas N+1 muestras de entrada. No usa la salida anterior. Por eso es estable. Si los coeficientes son simétricos, todas las frecuencias se retrasan lo mismo (fase lineal): el pulso llega más tarde, pero no se deforma.",
-      ejemplo:
-        "El encoder manda un tren de pulsos. El PLC cuenta cada subida. Si filtras con un IIR, el flanco se «acuesta» y el conteo se corre. Un FIR Hamming sobre el mismo tren retrasa todo el tren unos milisegundos, pero el flanco sigue siendo un flanco. En el laboratorio: escenario Pulsos, familia FIR.",
+        "Un filtro FIR (respuesta finita al impulso) calcula cada salida como una combinación lineal ponderada de la muestra actual y las N muestras anteriores de la entrada. Como no realimenta salidas pasadas, todos sus polos se ubican en el origen y el filtro resulta intrínsecamente estable para coeficientes finitos. Además, cuando sus coeficientes son simétricos, todas las componentes frecuenciales sufren el mismo retardo temporal (fase lineal): la forma del pulso se desplaza en bloque sin introducirse distorsión de fase asimétrica.",
       secciones: [
         {
-          titulo: "La cuenta que hace",
+          titulo: "Caso de referencia de este módulo",
           parrafos: [
-            "y[n] = b0·x[n] + b1·x[n−1] + … + bN·x[n−N]. Cada b es el peso de una muestra pasada de la entrada.",
-            "No aparece y[n−1]: el filtro no se realimenta. Puedes listar los coeficientes y repetir el mismo número en otro equipo.",
+            "Consideremos un tren de pulsos procedente de un encoder o un sensor digital acoplado al mismo equipo de planta, muestreado a fs = 2000 Hz. Cuando se requiere filtrado digital para atenuar ruido de alta frecuencia sobre ese registro, no basta con verificar cuánto baja el ruido en el espectro: también hay que cuidar que los flancos conserven su simetría para no desplazar de forma desigual los instantes de detección.",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el análisis técnico corresponde a este caso de referencia.",
+        },
+      ],
+      seccionesPostPlanta: [
+        {
+          titulo: "La ecuación en diferencias",
+          parrafos: [
+            "La salida de un filtro FIR de orden N (es decir, N + 1 coeficientes) se define como y[n] = b0·x[n] + b1·x[n−1] + … + bN·x[n−N]. En la expresión no aparece ningún término y[n−k], porque el filtro carece de realimentación.",
+            "Esta estructura directa facilita la auditoría y la repetibilidad: al almacenar la lista exacta de coeficientes b, cualquier equipo que evalúe la misma aritmética obtiene la misma salida.",
           ],
         },
         {
-          titulo: "Por qué importa el flanco",
+          titulo: "Fase lineal y retardo de grupo",
           parrafos: [
-            "Un pulso tiene muchas frecuencias. Si unas se retrasan más que otras, el flanco se redondea. El PLC detecta la transición en otro instante y la velocidad «salta».",
-            "Fase lineal: el pulso entero se corre igual. Llega un poco tarde (latencia = N/2 muestras a fs = 2000 Hz), pero sigue contable.",
+            "Un pulso contiene múltiples armónicos superpuestos; si cada frecuencia se retrasa una cantidad de tiempo distinta, la forma de onda pierde simetría y el PLC puede detectar el cruce de umbral en otro instante.",
+            "Conviene recordar que todo filtro pasabajos suaviza ligeramente las transiciones al limitar el ancho de banda, pero un FIR simétrico mantiene la simetría del flanco porque introduce un retardo de grupo constante igual a N/2 muestras. En tiempo, ese retardo equivale a N/(2·fs) segundos: como ejemplo ilustrativo, a fs = 2000 Hz, un filtro de orden N = 15 retrasa toda la señal 7,5 muestras, es decir, 3,75 ms.",
           ],
         },
         {
-          titulo: "Ventanas (Hamming y compañía)",
+          titulo: "Diseño por ventanas y costo de orden",
           parrafos: [
-            "Aquí el FIR se diseña por ventana: se parte de un filtro ideal infinito y se recorta con Hamming, Hann, Blackman o Kaiser para tener N+1 coeficientes.",
-            "Hamming es el punto de partida. Blackman baja más los lóbulos laterales pero pide más orden. Kaiser ajusta con un parámetro β. Más orden = más retardo y más CPU.",
+            "Una técnica clásica para diseñar filtros FIR consiste en truncar la respuesta al impulso ideal mediante una función ventana: Hamming, Hann, Blackman o Kaiser. Cada ventana negocia dos variables opuestas: el ancho de la banda de transición (lóbulo principal) y la atenuación en la banda de rechazo (lóbulos laterales).",
+            "Hamming suele servir como punto de partida equilibrado; Blackman reduce aún más los lóbulos laterales pero ensancha la transición y exige un orden mayor; Kaiser incorpora el parámetro β para ajustar ese compromiso de forma continua. No conviene subir el orden si el espectro y la señal ya cumplen la especificación, pues cada coeficiente adicional añade retardo y carga de cómputo.",
           ],
         },
       ],
-      cierre: "Si el instante del flanco importa: FIR. Si solo quieres tumbar 60 Hz y el pulso no cuenta: mira el módulo IIR.",
-      vida:
-        "Si el encoder «falla solo cuando filtras», compara FIR e IIR en el mismo registro y mira el ancho del flanco, no solo el espectro.",
-      vidaConsejo: "No subas el orden FIR si el espectro ya cumple; cada coeficiente extra es retardo.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "Escenario Pulsos. Familia FIR, ventana Hamming. El pulso debe seguir con flanco claro. Luego prueba IIR en el mismo registro y verás el flanco más suave.",
+        "El botón abre el escenario pulsos. Selecciona la familia FIR con ventana Hamming y observa el desplazamiento uniforme y la simetría del tren de pulsos. Prueba después un filtro IIR sobre el mismo registro para comparar visualmente la forma del flanco y el retardo. Si el instante exacto del flanco es crítico, prioriza FIR; si solo necesitas suprimir un tono de 60 Hz y la fase no es determinante, pasa al módulo IIR.",
       labEscenario: "pulsos",
       quiz: [
         { p: "FIR significa…", ok: 0, ops: ["Respuesta finita al impulso", "Filtro infinito recursivo", "Frecuencia instantánea real"] },
@@ -174,45 +179,57 @@
       n: "04",
       titulo: "IIR: Butterworth, Chebyshev, notch",
       foto: "tablero",
-      gancho: "Pocos coeficientes y corte fuerte: el IIR usa la salida anterior (realimentación).",
-      ritmoModulo: "El IIR limpia bien un tono; no lo uses primero si el encoder tiene que conservar el flanco.",
+      gancho:
+        "Pocos coeficientes y una transición abrupta: el filtro IIR logra selectividad compacta incorporando salidas anteriores mediante realimentación.",
       intro:
-        "Un IIR (respuesta infinita al impulso) combina muestras de entrada y de salida pasadas. Con pocos coeficientes corta más seco que un FIR corto. Sirve para quitar 60 Hz o limitar banda cuando la forma exacta del pulso no es lo que se cobra.",
-      ejemplo:
-        "Vibración del motor 1800 rpm: quieres ver 30 Hz y tumbar la raya de 60 Hz. Un notch IIR en f0 = 60 Hz (orden bajo) cabe en el micro. No uses ese mismo notch como primer filtro del encoder: la fase se tuerce y el flanco se deforma.",
+        "Un filtro IIR (respuesta infinita al impulso) calcula cada nueva salida combinando tanto muestras de la entrada como valores previos de la propia salida. Gracias a esa realimentación puede alcanzar una atenuación pronunciada con un orden mucho menor que un FIR equivalente, lo que ahorra memoria y cómputo en microcontroladores o PLC. La contrapartida habitual es que su respuesta de fase no es lineal (el retardo varía con la frecuencia), por lo que suele elegirse cuando importa suprimir bandas o tonos concretos más que preservar la simetría exacta de un pulso.",
       secciones: [
         {
-          titulo: "Realimentación",
+          titulo: "Caso de referencia de este módulo",
           parrafos: [
-            "La ecuación incluye y[n−k]: la salida de ahora depende de salidas anteriores. Eso da polos y permite filtros compactos.",
-            "Un Butterworth de orden 4 ya separa bandas en un micro de planta, si aceptas que la fase no sea lineal.",
+            "Retomamos la vibración del motor de 1800 rpm (30 Hz) contaminada con un tono de red en 60 Hz a fs = 2000 Hz. Cuando la fase no es crítica, un filtro notch IIR de orden 2 centrado en f0 = 60 Hz (por ejemplo, con Q = 12, cuyos polos quedan en |z| ≈ 0,9922 < 1) atenúa la interferencia con muy pocos cálculos, sin recurrir a un FIR largo.",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el análisis técnico corresponde a este caso de referencia.",
+        },
+      ],
+      seccionesPostPlanta: [
+        {
+          titulo: "Realimentación y polos",
+          parrafos: [
+            "Al incluir términos y[n−k] en la ecuación en diferencias, la función de transferencia del filtro incorpora polos además de ceros. Esa estructura recursiva permite que un Butterworth de orden 4 separe bandas con pocos coeficientes en un controlador industrial, aunque introduce un retardo de grupo que cambia según la frecuencia.",
           ],
         },
         {
           titulo: "Butterworth y Chebyshev I",
           parrafos: [
-            "Butterworth: banda de paso plana; en la frecuencia de corte fc vale unos −3 dB. Empieza por aquí si no quieres rizado de amplitud en la banda útil.",
-            "Chebyshev I: permite un rizado pequeño en la banda de paso a cambio de un corte más seco con el mismo orden. Útil si el tono molesto está muy cerca de lo que quieres conservar.",
+            "Ambas familias permiten diseñar filtros pasabajos, pasaaltos o pasabandas con distintas prioridades. El filtro Butterworth ofrece una respuesta de magnitud máximamente plana en la banda de paso y cae alrededor de −3 dB en la frecuencia de corte fc; es la referencia inicial cuando no se tolera rizado en la banda útil.",
+            "Por su parte, el filtro Chebyshev Tipo I admite un rizado controlado en la banda de paso a cambio de lograr una transición más abrupta con el mismo orden, lo que resulta útil cuando la interferencia está muy próxima a la señal de interés.",
           ],
         },
         {
-          titulo: "Notch y estabilidad",
+          titulo: "Notch, factor Q y estabilidad",
           parrafos: [
-            "Notch: un hueco en una frecuencia f0 (aquí, 60 Hz). No es un pasabajos: deja pasar por debajo y por encima, recorta solo esa raya.",
-            "Estable si todos los polos están dentro del círculo |z| < 1. El laboratorio dibuja polos y avisa si el diseño se sale.",
+            "Un filtro notch (rechazabanda estrecho) coloca ceros sobre el círculo unitario a la frecuencia f0 para abrir un hueco localizado —por ejemplo, en 60 Hz— dejando casi intactas las frecuencias inferiores y superiores.",
+            "Para un diseño causal, el filtro es estable (BIBO) si y solo si todos sus polos están estrictamente dentro del círculo unitario (|z| < 1). Al elevar mucho el factor de calidad Q, el ancho de banda se estrecha (BW ≈ f0/Q) y los polos se aproximan al borde |z| = 1: eso prolonga la respuesta transitoria («cantar» ante escalones o impulsos), aumenta la sensibilidad al redondeo numérico en procesadores de precisión finita y puede hacer que el filtro falle parcialmente la raya si la frecuencia real de red se desvía un poco de f0. El laboratorio dibuja polos y avisa si el diseño se sale del círculo unitario.",
           ],
         },
       ],
-      cierre: "Notch en 60 Hz para ver el 1×. FIR si el flanco del encoder no puede redondearse.",
-      vida:
-        "En tablero, un notch de pocos polos suele devolver el pico de 30 Hz. No hace falta un FIR de 80 coeficientes para esa raya.",
-      vidaConsejo: "Si subes mucho Q, mira el plano Z: el polo se acerca al borde y el filtro puede cantar o inestabilizarse.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "Escenario tono o vibración. Familia notch, f0 = 60 Hz. Mira Bode (hueco en 60 Hz) y polos. Luego abre Pulsos con el mismo IIR y compara el flanco.",
+        "El botón del módulo abre primero el escenario tono. Configura la familia notch con f0 = 60 Hz, revisa el hueco en el diagrama de Bode y comprueba en el plano Z que todos los polos permanecen dentro de |z| < 1. Luego cambia manualmente al escenario vibración para verificar cómo se atenúa 60 Hz manteniendo casi intacto el pico de 30 Hz, y por último abre pulsos con el mismo filtro IIR para observar el efecto de la fase no lineal sobre los flancos.",
       labEscenario: "tono",
       quiz: [
         { p: "Butterworth en fc vale…", ok: 1, ops: ["0 dB", "−3 dB", "−40 dB"] },
-        { p: "Un IIR es estable si…", ok: 0, ops: ["Todos los polos están dentro de |z|=1", "El orden es par", "La ventana es Hann"] },
+        {
+          p: "Un IIR causal es estable (BIBO) si…",
+          ok: 0,
+          ops: [
+            "Todos los polos quedan estrictamente dentro de |z| = 1",
+            "El orden es par",
+            "La ventana es Hann",
+          ],
+        },
         { p: "Chebyshev I, frente a Butterworth…", ok: 2, ops: ["Siempre tiene fase lineal", "No tiene polos", "Riza la banda de paso y corta más seco"] },
       ],
     },

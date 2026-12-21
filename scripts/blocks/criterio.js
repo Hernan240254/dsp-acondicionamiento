@@ -3,37 +3,39 @@
       n: "08",
       titulo: "Elegir el filtro con regla",
       foto: "taller",
-      gancho: "El catálogo es grande; lo profesional es la regla que justifica la elección.",
-      ritmoModulo: "El selector ordena el catálogo; la defensa la haces tú con números.",
+      gancho: "El catálogo es grande; lo que se defiende es la regla y los números, no el nombre de moda.",
+      ritmoModulo: "El selector aplica reglas fijas. Tú pones fs, rpm y si el flanco importa.",
       intro:
-        "En libros hay decenas de familias. En planta entras con datos: fs, banda útil, frecuencia del problema, si la fase importa, orden máximo, latencia y CPU. El selector de esta app aplica reglas fijas y muestra qué opciones se descartan y por qué.",
+        "En el libro hay decenas de familias. En planta entras con datos: fs, qué banda te importa, qué frecuencia molesta, si la fase del pulso cuenta, cuánto orden aguanta el micro. El selector de esta app usa esas reglas y dice qué descarta y por qué.",
+      ejemplo:
+        "Caso A — vibración 1800 rpm, fs = 2000 Hz, problema en 60 Hz, fase no crítica → notch IIR. Caso B — encoder, mismos 2000 Hz, el flanco no puede deformarse → FIR, y se descartan IIR/notch por fase. Abre Elegir filtro, prueba A y B, y lee la lista de descartes.",
       secciones: [
         {
-          titulo: "Qué datos debes tener",
+          titulo: "Datos que tienes que declarar",
           parrafos: [
-            "Frecuencia de muestreo fs (del instrumento o del CSV). Banda donde está tu información útil. Frecuencia dominante del problema (60 Hz, armónicos de VFD, etc.).",
-            "Si el flanco del pulso no puede deformarse, marca fase lineal obligatoria. Define orden o latencia máxima si el PLC o el lazo tienen límite.",
+            "fs (instrumento o CSV). Banda útil (p. ej. vibración por debajo de 500 Hz). Frecuencia del problema (60 Hz, peine del VFD…). Si el flanco es sagrado, marca fase lineal.",
+            "Orden o latencia máxima si el PLC o el lazo tienen techo de CPU o de retardo.",
           ],
         },
         {
-          titulo: "Salida auditable",
+          titulo: "Qué sale (y se puede repetir)",
           parrafos: [
-            "La recomendación viene con lista de reglas activadas y familias descartadas con motivo corto. Eso es lo que puedes pegar en un informe de estudio o mostrar en una demo.",
-            "La memoria de cálculo guarda coeficientes, ecuación en diferencias, SNR estimado y versión del motor para repetir el mismo número meses después.",
+            "Recomendación + reglas usadas + familias descartadas con motivo corto. Eso es lo que pegas en un informe de estudio.",
+            "La memoria de cálculo guarda coeficientes, ecuación, SNR estimado y versión del motor para repetir el número más adelante.",
           ],
         },
         {
-          titulo: "Qué no hace el selector",
+          titulo: "Qué no hace",
           parrafos: [
-            "No sustituye la norma del fabricante del equipo ni el criterio del ingeniero responsable. No inventa fs ni unidades de tu CSV.",
-            "No incluye todas las familias del mercado (por ejemplo elípticos o Parks-McClellan en esta versión): evita prometer un diseño que no está implementado de forma defendible.",
+            "No sustituye la norma del fabricante ni al responsable en planta. No inventa fs ni las unidades de tu CSV.",
+            "No incluye todas las familias (p. ej. elípticos o Parks-McClellan en esta versión). No promete un diseño que el motor no calcula.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Declara el caso → lee descarte → lleva el filtro al laboratorio y mira SNR antes/después.",
       vida:
-        "En posgrado o en reunión de planta, la pregunta incómoda es siempre: por qué este y no el otro. Si la respuesta es intuición, no defiendes la parada ni el cobro del servicio.",
-      vidaConsejo: "Usa el selector, lleva el resultado al laboratorio, mide SNR antes/después y archiva el JSON de memoria.",
+        "La pregunta es: por qué este y no el otro. Si la respuesta es «me gusta», no defiendes una parada.",
+      vidaConsejo: "Selector → laboratorio → SNR antes/después → JSON de memoria.",
       labGuia:
-        "Abre Elegir filtro: rellena escenario tono de red con fase no obligatoria y luego repite marcando fase lineal sí; compara descartes. Lleva la recomendación al laboratorio con el botón correspondiente.",
+        "En Elegir filtro: primero red 60 Hz sin exigir fase lineal; después pulsos exigiendo fase lineal. Compara qué se descarta. Abre el laboratorio con esa familia.",
       labEscenario: "vibracion"

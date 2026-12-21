@@ -35,25 +35,23 @@
       video: V_LINEA,
       poster: P_LINEA,
       audio: A_FUERTE,
-      oir: "Oír golpes de máquina (flancos)",
+      oir: "Oír el ambiente de planta",
       titulo: "El encoder se cuenta por flancos",
-      pie: "Si el filtro redondea el pulso, el PLC cuenta tarde o de más. Un FIR retrasa el tren entero; el flanco sigue siendo flanco.",
+      pie:
+        "En un canal de pulsos, la distorsión asimétrica de fase altera el instante de detección de cada transición; un FIR simétrico retrasa el tren completo de manera uniforme.",
       historia:
-        "Mismo motor, ahora el canal es el encoder. El HMI puede verse bien y el programa de posición no. El oficio no es el filtro más agresivo: es no deformar el flanco. FIR Hamming sobre el escenario Pulsos.",
-      consejo:
-        "En el laboratorio compara FIR e IIR en el mismo tren. El IIR suele suavizar el flanco; el FIR lo corre de a un bloque.",
+        "En planta puede ocurrir que el HMI parezca estable mientras el conteo de posición o velocidad comienza a presentar saltos solo después de activar el filtro digital. Si un flanco se deforma de manera asimétrica (por ejemplo, al pasar por un IIR de fase no lineal), el cruce de umbral ocurre en otro instante. En esos casos el criterio de diseño no es elegir el filtro más agresivo, sino preservar la geometría temporal del pulso y medir el ancho del flanco antes y después de filtrar.",
     },
     iir: {
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_HUM,
-      oir: "Oír el tono continuo (candidato a 60 Hz)",
+      oir: "Oír el ambiente de planta",
       titulo: "Notch para la raya de red",
-      pie: "Para tumbar 60 Hz y ver 30 Hz basta un IIR corto. El mismo filtro no es el primero si hoy cuentas pulsos.",
+      pie:
+        "Para atenuar un tono estacionario de 60 Hz y despejar el pico de 30 Hz suele bastar un IIR de orden bajo; conviene evitarlo como primera etapa si el objetivo es contar flancos de un encoder.",
       historia:
-        "Caso A: vibración, f0 = 60 Hz, fase no crítica → notch. Caso B: encoder → no empieces por este IIR. El laboratorio muestra polos y el hueco en Bode.",
-      consejo:
-        "Notch en 60 Hz, mira polos. Si el caso del día es pulsos, cambia de escenario.",
+        "En un tablero de monitoreo se presentan dos criterios distintos. En un registro de vibración con interferencia fija en 60 Hz donde la forma de onda transitoria no es crítica, un notch IIR resuelve el caso con carga mínima. En cambio, en un canal de pulsos donde el cruce de flanco define velocidad o posición, la fase no lineal del IIR puede alterar la simetría del pulso y conviene contrastarlo frente a un FIR antes de implementarlo.",
     },
     vibracion: {
       video: V_LINEA,
