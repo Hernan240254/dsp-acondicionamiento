@@ -919,27 +919,33 @@
       escenario: c.senal.escenario,
       fs: c.senal.fs,
       seed: c.senal.seed,
+      dur: c.senal.t && c.senal.t.length ? c.senal.t[c.senal.t.length - 1] : undefined,
       filtro: {
         familia: c.filtro.familia,
         tipo: c.filtro.tipo,
         orden: c.filtro.orden,
         fs: c.filtro.fs,
         fc: c.filtro.fc,
+        f0: c.filtro.f0,
+        Q: c.filtro.Q,
+        ventana: c.filtro.ventana,
         b: c.filtro.b,
         sos: c.filtro.sos,
         polos: c.filtro.polos,
+        ceros: c.filtro.ceros,
       },
       metricas: c.metricas,
       notas: {
         snr: "snrAntes y snrDesp son snrDb(limpia_sintetica, medida) y snrDb(limpia_sintetica, y). No es SNR de planta real.",
         bode: "La malla de Bode usa bins discretos; en un notch el mínimo graficado es el bin más cercano a f0, no −∞ dB en f0 exacta.",
         latenciaIir: "Si el selector reportó latencia IIR, es orden/fs, no retardo de grupo constante.",
+        repetibilidad: "Sin reloj de pared: mismas fs, semilla, escenario, filtro y duración producen el mismo JSON.",
       },
     });
     const json = JSON.stringify(mem, null, 2);
     vista.innerHTML = `
       <h1>Memoria de cálculo</h1>
-      <p class="lead">Parámetros, coeficientes, ecuación, estabilidad y versión del motor. Descarga el JSON para archivarlo.</p>
+      <p class="lead">Parámetros, coeficientes, ecuación, estabilidad y versión del motor. El JSON no lleva reloj de pared: la misma corrida se puede repetir byte a byte. Descárgalo para archivarlo.</p>
       <pre>${json.replace(/</g, "&lt;")}</pre>
       <div class="acciones">
         <button type="button" class="btn" id="bajar-json">Descargar JSON</button>

@@ -1,0 +1,89 @@
+{
+  "motor": "DSP-ACOND",
+  "version": "1.0.0",
+  "escenario": "vibracion",
+  "fs": 2000,
+  "seed": 20261220,
+  "dur": 0.2495,
+  "filtro": {
+    "familia": "IIR notch",
+    "tipo": "notch",
+    "orden": 2,
+    "fs": 2000,
+    "fc": 60,
+    "f0": 60,
+    "Q": 12,
+    "sos": [
+      {
+        "b": [
+          0.9922529308919966,
+          -1.949354807026766,
+          0.9922529308919966
+        ],
+        "a": [
+          1,
+          -1.949354807026766,
+          0.9845058617839932
+        ],
+        "polos": [
+          {
+            "re": 0.974677403513383,
+            "im": 0.18576819120722296
+          },
+          {
+            "re": 0.974677403513383,
+            "im": -0.18576819120722296
+          }
+        ],
+        "ceros": [
+          {
+            "re": 0.9822872507286887,
+            "im": 0.1873813145857246
+          },
+          {
+            "re": 0.9822872507286887,
+            "im": -0.1873813145857246
+          }
+        ]
+      }
+    ],
+    "polos": [
+      {
+        "re": 0.974677403513383,
+        "im": 0.18576819120722296
+      },
+      {
+        "re": 0.974677403513383,
+        "im": -0.18576819120722296
+      }
+    ],
+    "ceros": [
+      {
+        "re": 0.9822872507286887,
+        "im": 0.1873813145857246
+      },
+      {
+        "re": 0.9822872507286887,
+        "im": -0.1873813145857246
+      }
+    ]
+  },
+  "ecuacion": "Sección 1: y[n] = 0.992253 x[n] + -1.949355 x[n-1] + 0.992253 x[n-2] − (-1.949355) y[n-1] − (0.984506) y[n-2]",
+  "estabilidad": {
+    "ok": true,
+    "motivo": "Todos los polos cumplen |z| < 1."
+  },
+  "metricas": {
+    "snrAntes": 4.402062446125075,
+    "snrDesp": 6.581350615897171,
+    "rmsAntes": 0.6894101168200191,
+    "rmsDesp": 0.5685743280624281
+  },
+  "notas": {
+    "snr": "snrAntes y snrDesp son snrDb(limpia_sintetica, medida) y snrDb(limpia_sintetica, y). No es SNR de planta real.",
+    "bode": "La malla de Bode usa bins discretos; en un notch el mínimo graficado es el bin más cercano a f0, no −∞ dB en f0 exacta.",
+    "latenciaIir": "Si el selector reportó latencia IIR, es orden/fs, no retardo de grupo constante.",
+    "repetibilidad": "Sin reloj de pared: mismas fs, semilla, escenario, filtro y duración producen el mismo JSON."
+  },
+  "seleccion": null
+}

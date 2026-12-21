@@ -970,13 +970,13 @@
   }
 
   function memoriaCorrida(payload) {
-    return {
+    const mem = {
       motor: "DSP-ACOND",
       version: VERSION,
-      fecha: payload.fecha || new Date().toISOString(),
       escenario: payload.escenario,
       fs: payload.fs,
       seed: payload.seed,
+      dur: payload.dur,
       filtro: payload.filtro,
       ecuacion: payload.filtro ? ecuacionDiferencias(payload.filtro) : "",
       estabilidad: payload.filtro ? estable(payload.filtro) : null,
@@ -984,6 +984,8 @@
       notas: payload.notas || null,
       seleccion: payload.seleccion || null,
     };
+    if (payload.fecha) mem.fecha = payload.fecha;
+    return mem;
   }
 
   function nyquistOk(fs, f) {

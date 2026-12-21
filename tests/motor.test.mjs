@@ -100,6 +100,24 @@ ok(csv.n === 16 && csv.fs === 1000, "CSV con cabecera");
 const am = Motor.modular({ tipo: "AM", fs: 8000, dur: 0.05, fm: 80, fc: 800 });
 ok(am.modulada.length === am.n && am.n > 100, "AM genera muestras");
 
+function memLab() {
+  const s = Motor.generarEscenario({ escenario: "vibracion", fs: 2000, seed: 20261220, dur: 0.25 });
+  const f = Motor.disenarNotch({ fs: 2000, f0: 60, Q: 12 });
+  const y = Motor.aplicarFiltro(s.medida, f);
+  return Motor.memoriaCorrida({
+    escenario: s.escenario,
+    fs: s.fs,
+    seed: s.seed,
+    dur: s.t[s.t.length - 1],
+    filtro: { familia: f.familia, tipo: f.tipo, orden: f.orden, fs: f.fs, fc: f.fc, f0: f.f0, Q: f.Q, sos: f.sos, polos: f.polos, ceros: f.ceros },
+    metricas: { snrAntes: Motor.snrDb(s.limpia, s.medida), snrDesp: Motor.snrDb(s.limpia, y), rmsAntes: Motor.rms(s.medida), rmsDesp: Motor.rms(y) },
+  });
+}
+const mem1 = JSON.stringify(memLab());
+const mem2 = JSON.stringify(memLab());
+ok(mem1 === mem2, "memoria: dos corridas iguales, mismo JSON");
+ok(!JSON.parse(mem1).fecha, "memoria sin reloj de pared");
+
 if (fallos) {
   console.log(`\n${fallos} fallos`);
   process.exit(1);
