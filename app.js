@@ -9,6 +9,9 @@
   const nav = document.querySelectorAll("[data-nav]");
   const Auth = globalThis.AuthDSP;
   const CLAVE_GUEST = "dsp-acond-v1";
+  /** Tramo sintético del lab (s) y mínimo de escucha didáctica (p. ej. CSV corto). No es criterio de medida. */
+  const DUR_LAB_S = 1.5;
+  const OPS_AUDIO_LAB = { duracionMin: DUR_LAB_S };
 
   function progKey() {
     const s = Auth?.sesion();
@@ -513,7 +516,7 @@
       estado.lab.escenario = m.labEscenario;
       location.hash = "#lab";
     };
-    document.getElementById("oir-caso").onclick = () => A.reproducir(caso.medida, caso.fs);
+    document.getElementById("oir-caso").onclick = () => A.reproducir(caso.medida, caso.fs, OPS_AUDIO_LAB);
     const aciertos = {};
     const msg = document.getElementById("quiz-msg");
     const cta = document.getElementById("quiz-cta");
@@ -656,6 +659,7 @@
         <button type="button" class="btn sec" id="oir-desp">Oír después</button>
         <a class="btn linea" href="#memoria">Memoria de cálculo</a>
       </div>
+      <p class="field-hint">Escucha didáctica ~${DUR_LAB_S} s (como sostener un auricular en HF). El dictamen técnico es SNR, espectro, estabilidad y memoria — no el oído.</p>
       <pre>${M.ecuacionDiferencias(corrida.filtro)}</pre>
     `;
     const t = corrida.senal.t;
@@ -673,8 +677,8 @@
       ejeY: "dB",
     });
     G.dibujarPolos(G.crearCanvas(document.getElementById("p-polos"), 210), corrida.filtro.polos || [{ re: 0, im: 0 }], corrida.filtro.ceros || []);
-    document.getElementById("oir-antes").onclick = () => A.reproducir(corrida.senal.medida, corrida.senal.fs);
-    document.getElementById("oir-desp").onclick = () => A.reproducir(corrida.y, corrida.senal.fs);
+    document.getElementById("oir-antes").onclick = () => A.reproducir(corrida.senal.medida, corrida.senal.fs, OPS_AUDIO_LAB);
+    document.getElementById("oir-desp").onclick = () => A.reproducir(corrida.y, corrida.senal.fs, OPS_AUDIO_LAB);
   }
 
   function pintarLab() {
@@ -682,7 +686,7 @@
     const L = estado.lab;
     vista.innerHTML = `
       <h1>Laboratorio</h1>
-      <p class="lead">${estado.usarCsv && estado.csvSenal ? "Estás filtrando el CSV que cargaste. Pulsa Calcular tras cambiar el filtro. Para volver a una señal sintética, elige un escenario y pulsa Calcular de nuevo." : "Elige un caso de planta (motor, encoder, tono). Genera la señal medida con red, variador y ruido; aplica un filtro y compara tiempo, espectro, Bode y polos. Usa Oír antes / Oír después."}</p>
+      <p class="lead">${estado.usarCsv && estado.csvSenal ? "Estás filtrando el CSV que cargaste. Pulsa Calcular tras cambiar el filtro. Para volver a una señal sintética, elige un escenario y pulsa Calcular de nuevo." : "Elige un caso de planta (motor, encoder, tono). Genera la señal medida con red, variador y ruido; aplica un filtro y compara tiempo, espectro, Bode y polos. Oír antes / después (~1,5 s) solo ayuda a intuir el ruido; los números y la memoria son la prueba."}</p>
       <div class="bloque">
         <div class="controles">
           <label>Escenario
@@ -744,7 +748,7 @@
           escenario: estado.lab.escenario,
           fs: estado.lab.fs,
           seed: estado.lab.seed,
-          dur: 0.25,
+          dur: DUR_LAB_S,
         });
       }
       pintarCorrida(document.getElementById("salida-lab"), correrLab(senal));
