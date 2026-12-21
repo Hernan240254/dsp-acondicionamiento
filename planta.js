@@ -59,11 +59,10 @@
       audio: A_HUM,
       oir: "Oír el motor de línea",
       titulo: "1800 rpm = 30 Hz en el espectro",
-      pie: "rpm / 60 = hertz. 1× = 30 Hz. 2× = 60 Hz mecánico. La red también está en 60 Hz: por eso hace falta antes/después con notch.",
+      pie:
+        "rpm / 60 = hertz. A 1800 rpm exactas, 1× cae en 30 Hz y 2× coincide con la red en 60 Hz; la comparación antes y después exige el mismo registro y la misma fs.",
       historia:
-        "En ronda preguntan si el pico creció y si es mecánico o eléctrico. Divides 1800 entre 60: 30 Hz es el giro. Si 60 Hz eléctrico tapa ese pico, primero notch y luego lees 1× y 2× en el mismo registro, misma fs.",
-      consejo:
-        "En el instrumento busca 30 Hz y 60 Hz. Frase defendible: «el 1× estaba tapado por la red; después del notch reaparece».",
+        "En una ronda de inspección suele preguntarse si un pico creció respecto a la medición anterior y si tiene origen eléctrico o mecánico. El primer paso es comprobar las rpm reales y registrar el espectro crudo. Un notch en 60 Hz permite leer mejor 30 Hz cuando la red domina la escala lineal, pero no separa dos tonos idénticos en 60 Hz: para esa distinción se requieren mediciones con suficiente resolución espectral o pruebas operativas de velocidad y energía.",
     },
     pulsos: {
       video: V_NAVE,
@@ -71,11 +70,10 @@
       audio: A_FUERTE,
       oir: "Oír un tramo fuerte (tipo arranque)",
       titulo: "La pantalla bien, el conteo mal",
-      pie: "Al arrancar el variador el encoder se ensucia unos segundos. El HMI no lo cuenta. Graba el transitorio.",
+      pie:
+        "Durante el arranque del variador el canal del encoder suele recibir ruido transitorio que el HMI no refleja; conviene registrar el arranque y contrastarlo con la marcha estable.",
       historia:
-        "Misma línea: motor + encoder + VFD. El defecto típico es acoplamiento por masa y cable paralelo en el arranque, no «sensor malo». En el laboratorio el tren de pulsos; FIR si el flanco no puede acostarse.",
-      consejo:
-        "Compara arranque y marcha estable. En el lab, FIR vs IIR sobre Pulsos.",
+        "Cuando el motor gira aparentemente estable pero el cálculo de velocidad o posición en el PLC da saltos al energizar el VFD, el origen suele ser acoplamiento electromagnético en la línea de señal y no necesariamente un sensor averiado. Antes de elevar el orden de un filtro digital, conviene inspeccionar el transitorio de arranque, verificar la separación de cables de potencia y señal, y revisar el blindaje y la referencia de tierra.",
     },
     modulacion: {
       video: V_LINEA,

@@ -238,45 +238,49 @@
       n: "05",
       titulo: "Vibración de motor",
       foto: "motor",
-      gancho: "1× es una vez por revolución; 2× suele ser desalineación; 60 Hz de red no es el eje.",
-      ritmoModulo: "Anota rpm, punto de medida y fs en la misma hoja que la gráfica.",
+      gancho:
+        "La componente 1× marca una vez por revolución y 2× suele asociarse a desalineación, acoplamiento u holgura; en un motor de 1800 rpm, el armónico 2× coincide en frecuencia con la red eléctrica de 60 Hz.",
       intro:
-        "El diagnóstico traduce rpm a hertz (divide entre 60) y busca picos. En planta la red a 60 Hz y el variador compiten con esos picos. Primero acondicionas; después interpretas.",
-      ejemplo:
-        "1800 rpm ÷ 60 = 30 Hz. Eso es 1× (una vez por vuelta). 2× = 60 Hz mecánico (desalineación o acoplamiento). La red eléctrica también está en 60 Hz. Por eso 60 Hz en el espectro puede ser eje o red: el notch quita la raya eléctrica; si el pico mecánico de 2× existe, no desaparece igual que la interferencia. Compara el mismo registro, misma fs, antes y después.",
+        "El análisis básico de vibración traduce la velocidad de rotación de rpm a hertz dividiendo entre 60 e identifica picos dominantes en el espectro. Sin embargo, en planta la interferencia de la red a 60 Hz y los armónicos del variador pueden superponerse a las firmas mecánicas del equipo. Por eso conviene registrar siempre rpm, punto de medida y fs junto con la gráfica, acondicionar primero la señal y luego interpretar los picos sobre una comparación antes y después del mismo registro.",
       secciones: [
         {
-          titulo: "De rpm a hertz",
+          titulo: "Caso de referencia de este módulo",
           parrafos: [
-            "Frecuencia de giro (Hz) = rpm / 60. 1800 rpm → 30 Hz = 1×. Desbalanceo suele verse en 1×. Desalineación o acoplamiento a menudo suben 2× (60 Hz mecánico).",
-            "Rodamientos y engranajes aparecen más arriba, a veces como golpes que modulan otra banda (módulo 07, envolvente), no como una sola raya limpia.",
+            "En un motor girando a 1800 rpm, la frecuencia fundamental es 1× = 1800 / 60 = 30 Hz, y su segundo armónico mecánico (2×) cae en 60 Hz, exactamente la misma frecuencia de la red eléctrica de 60 Hz. A escala lineal, si la interferencia eléctrica supera ampliamente al pico de 30 Hz, la componente del eje puede quedar visualmente oculta. Al aplicar un notch digital centrado en 60 Hz, se atenúa toda la energía en esa frecuencia —sea eléctrica o mecánica— para despejar la lectura de 30 Hz; el filtro por sí solo no distingue el origen de un tono exacto de 60 Hz.",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el análisis numérico corresponde a este caso de referencia.",
+        },
+      ],
+      seccionesPostPlanta: [
+        {
+          titulo: "De rpm a hertz y familias de picos",
+          parrafos: [
+            "La frecuencia de rotación se obtiene como Hz = rpm / 60. En vibración de maquinaria rotativa, el desbalanceo suele reflejarse principalmente en 1×, mientras que desalineación, problemas de acoplamiento u holguras suelen incrementar también 2× (y otros armónicos). Por su parte, defectos en rodamientos y engranajes suelen manifestarse en bandas más altas, con frecuencia como impactos repetitivos que modulan una resonancia estructural (tema del módulo 07).",
           ],
         },
         {
-          titulo: "Red frente a eje",
+          titulo: "Coincidencia en 60 Hz y resolución espectral",
           parrafos: [
-            "Si 60 Hz eléctrico es más alto que 30 Hz, en escala lineal el 1× parece no estar. El notch no «arregla el motor»: quita la interferencia para que el pico de giro se lea.",
-            "Siempre el mismo archivo, la misma fs, antes y después. Lo que se defiende es la diferencia medida, no una captura suelta.",
+            "Dado que un filtro notch solo discrimina frecuencia y no origen físico, a 1800 rpm exactas atenúa tanto la red de 60 Hz como un eventual 2× mecánico. En motores de inducción bajo carga, el deslizamiento real suele situar el giro ligeramente por debajo de la velocidad síncrona —por ejemplo, entre 1770 y 1785 rpm (1× ≈ 29,5–29,75 Hz y 2× ≈ 59,0–59,5 Hz)—. Para distinguir 59,5 Hz de 60,0 Hz se necesita una resolución frecuencial Δf = fs / N suficientemente fina: mientras la corrida corta del laboratorio (500 muestras a 2000 Hz, 0,25 s) ofrece Δf = 4 Hz, resolver una separación de 0,5 Hz exige del orden de 2 s de registro (4000 muestras a 2000 Hz), además de pruebas complementarias como variar velocidad o comparar con el equipo desenergizado.",
           ],
         },
         {
-          titulo: "Orden de trabajo",
+          titulo: "Secuencia defendible de trabajo",
           parrafos: [
-            "1) rpm y punto de medida. 2) Espectro crudo. 3) Filtro del caso (a menudo notch 60 Hz). 4) Otra vez 1×, 2× y banda de rodamiento.",
-            "Si el resultado va a un reporte, guarda coeficientes, fs y versión del motor (memoria de cálculo).",
+            "Un procedimiento auditable sigue cuatro pasos sobre el mismo archivo y la misma fs: 1) anotar rpm, punto y dirección de medida; 2) guardar el espectro crudo; 3) aplicar el filtro correspondiente (por ejemplo, notch en 60 Hz para despejar 30 Hz cuando la red domina); y 4) comparar antes y después conservando los coeficientes del filtro, fs, semilla (si es simulación) y versión del motor en la memoria de cálculo.",
           ],
         },
       ],
-      cierre: "30 Hz = giro. 60 Hz puede ser red o 2×: el filtro y el antes/después distinguen.",
-      vida:
-        "En ronda preguntan si el pico creció respecto al mes pasado y si es mecánico o eléctrico. El espectro antes y después responde eso, no el nombre de la familia del filtro.",
-      vidaConsejo: "Sin rpm, punto y fs en la hoja, el pico no se defiende.",
+      cierre:
+        "Anota siempre rpm, punto de medida y fs: lo defendible es la diferencia medida sobre el mismo registro, no una captura aislada ni el nombre de la familia del filtro.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "Escenario vibración, fs = 2000 Hz. Localiza 30 Hz y 60 Hz. Notch en 60 Hz. El 1× debe verse mejor; anota 1800 rpm como si fuera ronda.",
+        "El botón abre el escenario vibracion con fs = 2000 Hz. Identifica 30 Hz y 60 Hz en el espectro crudo, aplica un notch en 60 Hz y compara antes y después en el mismo registro. Verifica que el pico de 30 Hz queda mejor definido y descarga la memoria de cálculo si quieres conservar los coeficientes y parámetros.",
       labEscenario: "vibracion",
       quiz: [
         { p: "1800 rpm equivalen a…", ok: 0, ops: ["30 Hz", "1800 Hz", "60 Hz"] },
-        { p: "Si 60 Hz tapa 30 Hz…", ok: 1, ops: ["Subes fs a ciegas", "Pruebas un notch en 60 Hz", "Borras el CSV"] },
+        { p: "Si un tono de red en 60 Hz tapa 30 Hz…", ok: 1, ops: ["Subes fs a ciegas", "Pruebas un notch en 60 Hz", "Borras el CSV"] },
         { p: "La envolvente sirve para…", ok: 2, ops: ["Medir la deriva DC", "Diseñar Kaiser", "Ver golpes de rodamiento"] },
       ],
     },
@@ -285,41 +289,45 @@
       n: "06",
       titulo: "Pulsos y variador",
       foto: "hmi",
-      gancho: "El encoder es un tren de pulsos; al arrancar el variador esa línea se ensucia.",
-      ritmoModulo: "Si el HMI se ve bien y el PLC pierde cuentas, mira el cable del encoder, no la pantalla.",
+      gancho:
+        "Un encoder entrega un tren de pulsos de banda ancha; al arrancar un variador de velocidad, el ruido acoplado en esa línea suele provocar conteos falsos aunque el HMI aparente normalidad.",
       intro:
-        "El encoder no es un tono de 30 Hz. Es un tren de subidas y bajadas. El espectro de un pulso es ancho. Filtrar mal = flancos redondeados (cuentas tarde) o ruido que parece pulso (cuentas de más).",
-      ejemplo:
-        "Misma planta: motor 1800 rpm + encoder. El HMI muestra movimiento normal. El programa de velocidad salta al arrancar el VFD. En el laboratorio: escenario Pulsos. Compara FIR (flanco nítido, un poco más tarde) e IIR (flanco más suave). El oficio es no perder el conteo.",
+        "A diferencia de una vibración senoidal de 30 Hz, un tren de pulsos alterna entre niveles lógicos mediante transiciones rápidas cuya energía se distribuye en un ancho de banda amplio. En este escenario existen dos modos de fallo distintos al filtrar: dejar pasar picos de interferencia que generan flancos falsos (cuentas de más) o recortar en exceso y deformar asimétricamente la fase, desplazando los instantes de conmutación o atenuando pulsos estrechos.",
       secciones: [
+        {
+          titulo: "Caso de referencia de este módulo",
+          parrafos: [
+            "Consideremos el mismo motor a 1800 rpm equipado con un encoder conectado a una entrada rápida de PLC y alimentado junto a un variador de velocidad (VFD). Durante el arranque del variador, las corrientes de conmutación suelen acoplarse por referencia común de masa o cables paralelos, introduciendo pulsos espurios durante unos segundos mientras la pantalla general sigue mostrando operación normal. El objetivo es filtrar sin degradar la simetría de los flancos y acompañar el algoritmo con buenas prácticas de instalación.",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el análisis técnico corresponde a este caso de referencia.",
+        },
+      ],
+      seccionesPostPlanta: [
         {
           titulo: "El pulso no es una senoide",
           parrafos: [
-            "Un pulso rectangular tiene muchas frecuencias. En tiempo lo que importa es si el flanco sigue siendo una transición clara.",
-            "El PLC cuenta transiciones. Si el filtro las redondea, detecta el flanco en otro instante y la velocidad calculada salta.",
+            "Un pulso rectangular contiene múltiples armónicos superpuestos; en el dominio del tiempo, lo crítico para el PLC es la claridad del cruce de umbral en cada subida o bajada. Si el filtro recorta demasiada banda alta, el tiempo de subida aumenta; si además altera de forma desigual la fase de los distintos armónicos, el flanco pierde simetría y puede introducir error de tiempo o desfase entre canales (por ejemplo, en señales A/B en cuadratura).",
           ],
         },
         {
-          titulo: "FIR o IIR para contar",
+          titulo: "Criterio FIR frente a IIR en conteo",
           parrafos: [
-            "Posición o velocidad fina: FIR de fase lineal. Retrasa el tren; no lo deforma.",
-            "Solo «¿hay pulsos?» y poca CPU: un IIR puede servir, aceptando distorsión de fase en altas frecuencias.",
+            "Cuando importa la posición instantánea, la sincronía entre canales o la simetría de cada transición, suele preferirse un filtro FIR de fase lineal: introduce un retardo constante N/(2·fs) y desplaza el tren en bloque conservando la simetría del pulso (siempre que la frecuencia de corte no suavice en exceso las transiciones). Si solo se necesita verificar presencia de pulsos o velocidad promedio sobre muchos ciclos con recursos muy limitados de CPU, un IIR puede resultar suficiente aceptando su distorsión de fase.",
           ],
         },
         {
-          titulo: "Arranque del variador",
+          titulo: "Interferencia en el arranque del variador",
           parrafos: [
-            "Al energizar el VFD, la conmutación se acopla por masa y por cables paralelos. El encoder «falla» unos segundos; el HMI sigue tranquilo.",
-            "Oficio: separar cables, blindar, filtrar a la entrada del PLC y revisar la masa del sensor. Graba el arranque y compáralo con marcha estable.",
+            "Al energizar el VFD aparecen transitorios y armónicos de conmutación de alta frecuencia que pueden entrar en el rango de trabajo de la entrada digital o plegarse antes del ADC si no existe acondicionamiento previo. La solución de campo combina medidas físicas —separación física entre cables de potencia y señal, cable apantallado o par trenzado diferencial cuando el hardware lo admite y correcta puesta a tierra del blindaje evitando bucles de masa— con filtrado adecuado a la entrada del PLC. Registrar unos segundos durante la rampa de arranque permite detectar defectos que desaparecen en marcha estable.",
           ],
         },
       ],
-      cierre: "Flanco sagrado → FIR. Arranque sucio → también mira cableado, no solo el filtro.",
-      vida:
-        "La máquina se mueve bien y la velocidad en el programa no. Primero cable del encoder y espectro de esa línea.",
-      vidaConsejo: "Un tramo de pocos segundos al arranque suele mostrar el defecto; en marcha estable ya se limpió.",
+      cierre:
+        "Prioriza FIR de fase lineal cuando el instante o la simetría del flanco sean críticos; ante fallos intermitentes al arrancar el VFD, audita primero el cableado y el transitorio antes de culpar al filtro o al sensor.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "Escenario Pulsos. FIR Hamming y luego IIR. Mira el flanco en tiempo, no solo el espectro. El pulso no debe acostarse si vas a contar.",
+        "El botón abre el escenario pulsos. Selecciona primero un FIR con ventana Hamming y luego un IIR sobre el mismo tren de pulsos. Compara ambos resultados en el dominio del tiempo —no solo en el espectro— observando el retardo, el tiempo de subida y la simetría de los flancos.",
       labEscenario: "pulsos",
       quiz: [
         { p: "Un pulso, en frecuencia…", ok: 2, ops: ["Es un solo tono", "No tiene espectro", "Ocupa una banda ancha"] },
