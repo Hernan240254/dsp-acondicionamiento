@@ -981,6 +981,7 @@
       ecuacion: payload.filtro ? ecuacionDiferencias(payload.filtro) : "",
       estabilidad: payload.filtro ? estable(payload.filtro) : null,
       metricas: payload.metricas || {},
+      notas: payload.notas || null,
       seleccion: payload.seleccion || null,
     };
   }

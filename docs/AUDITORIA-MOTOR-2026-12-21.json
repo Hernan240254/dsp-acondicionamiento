@@ -1,0 +1,177 @@
+{
+  "motor": "DSP-ACOND",
+  "version": "1.0.0",
+  "fuente": "tests/dump-auditoria-lab.mjs → MotorDSP (motor.js)",
+  "laboratorioDefectoApp": {
+    "escenario": "vibracion",
+    "fs": 2000,
+    "seed": 20261220,
+    "dur": 0.25,
+    "familia": "notch",
+    "f0": 60,
+    "Q": 12
+  },
+  "senal": {
+    "n": 500,
+    "fs": 2000,
+    "seed": 20261220,
+    "escenario": "vibracion",
+    "redHz": 60,
+    "muestra0a4": [
+      0.25846467,
+      0.54685311,
+      0.52461729,
+      0.59145868,
+      0.79393985
+    ]
+  },
+  "notch": {
+    "f0": 60,
+    "Q": 12,
+    "orden": 2,
+    "b": [
+      0.992252930892,
+      -1.949354807027,
+      0.992252930892
+    ],
+    "a": [
+      1,
+      -1.949354807027,
+      0.984505861784
+    ],
+    "polos": [
+      {
+        "re": 0.9746774,
+        "im": 0.18576819,
+        "r": 0.99222269
+      },
+      {
+        "re": 0.9746774,
+        "im": -0.18576819,
+        "r": 0.99222269
+      }
+    ],
+    "ceros": [
+      {
+        "re": 0.98228725,
+        "im": 0.18738131,
+        "r": 1
+      },
+      {
+        "re": 0.98228725,
+        "im": -0.18738131,
+        "r": 1
+      }
+    ],
+    "estable": {
+      "ok": true,
+      "motivo": "Todos los polos cumplen |z| < 1."
+    },
+    "bodeDb": {
+      "f30": {
+        "f": 30.0752,
+        "dB": -0.0134
+      },
+      "f60": {
+        "f": 60.1504,
+        "dB": -24.3903
+      },
+      "f120": {
+        "f": 120.3008,
+        "dB": -0.0129
+      },
+      "f200": {
+        "f": 200.5013,
+        "dB": -0.003
+      }
+    },
+    "snrAntesDb": 4.4021,
+    "snrDespuesDb": 6.5814,
+    "ecuacion": "Sección 1: y[n] = 0.992253 x[n] + -1.949355 x[n-1] + 0.992253 x[n-2] − (-1.949355) y[n-1] − (0.984506) y[n-2]"
+  },
+  "selector": {
+    "casoA_red_sinFaseLineal": {
+      "ok": true,
+      "familia": "notch",
+      "tipo": "notch",
+      "orden": 2,
+      "f0": 60,
+      "Q": 12,
+      "fs": 2000,
+      "faseLineal": false,
+      "latenciaMs": 1,
+      "reglas": [
+        {
+          "id": "R-NYQ",
+          "texto": "Nyquist: fs/2 = 1000.0 Hz. Útil 30 Hz e interferencia 60 Hz quedan dentro."
+        },
+        {
+          "id": "R-RED",
+          "texto": "Interferencia de red estrecha (50/60 Hz): un notch IIR de orden 2 la clava sin comerse la banda útil."
+        }
+      ],
+      "descartes": [
+        {
+          "familia": "FIR pasabajos largo",
+          "motivo": "Gasta orden y latencia para un tono que un notch quita con 2 polos."
+        },
+        {
+          "familia": "Butterworth pasabajos",
+          "motivo": "Si la útil está cerca de 50/60 Hz, el pasabajos recorta señal buena."
+        }
+      ],
+      "justificacion": "Notch IIR en 60 Hz, Q=12. Orden 2, latencia mínima."
+    },
+    "casoB_pulsos_faseLineal": {
+      "ok": true,
+      "familia": "FIR",
+      "tipo": "pasabajos",
+      "ventana": "hamming",
+      "orden": 15,
+      "fc": 220,
+      "fs": 2000,
+      "faseLineal": true,
+      "latenciaMs": 3.75,
+      "reglas": [
+        {
+          "id": "R-NYQ",
+          "texto": "Nyquist: fs/2 = 1000.0 Hz. Útil 40 Hz e interferencia 400 Hz quedan dentro."
+        },
+        {
+          "id": "R-FASE",
+          "texto": "Pediste fase lineal: un FIR de ventana conserva la forma de la onda; un IIR la tuerce."
+        }
+      ],
+      "descartes": [
+        {
+          "familia": "IIR Butterworth/Chebyshev",
+          "motivo": "Fase no lineal: incompatible con fase lineal obligatoria."
+        },
+        {
+          "familia": "IIR notch",
+          "motivo": "El notch IIR no es de fase lineal."
+        }
+      ],
+      "justificacion": "FIR Hamming orden 15, pasabajos, fc ≈ 220.0 Hz. Fase lineal y transición hacia 400 Hz."
+    }
+  },
+  "csvEjemplo": {
+    "archivo": "ejemplo-vibracion.csv",
+    "n": 400,
+    "fs": 2000,
+    "muestra0a4": [
+      0.124294,
+      0.632517,
+      0.485201,
+      0.509576,
+      0.769114
+    ],
+    "yNotch0a4": [
+      0.12333109,
+      0.62573979,
+      0.47014183,
+      0.48784497,
+      0.73937886
+    ]
+  }
+}

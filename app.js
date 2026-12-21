@@ -611,17 +611,25 @@
   }
 
   function pintarCorrida(host, corrida) {
+    const fCita = corrida.filtro.f0 || corrida.filtro.fc;
+    let bodeNota = "";
+    if (corrida.resp && corrida.resp.ptsMag && fCita) {
+      const bin = corrida.resp.ptsMag.reduce((best, p) =>
+        Math.abs(p.f - fCita) < Math.abs(best.f - fCita) ? p : best
+      );
+      bodeNota = ` · bin más cercano a ${fCita} Hz: ${bin.f.toFixed(4)} Hz → ${bin.y.toFixed(2)} dB (no es el cero teórico en f exacta)`;
+    }
     host.innerHTML = `
       <div class="metricas">
         <span class="chip ${corrida.est.ok ? "ok" : "bad"}">${corrida.est.ok ? "Estable" : "Inestable"} · ${corrida.est.motivo}</span>
         <span class="chip">${corrida.filtro.familia} · ${corrida.filtro.tipo}</span>
-        ${corrida.metricas.snrAntes != null ? `<span class="chip">SNR antes ${corrida.metricas.snrAntes.toFixed(1)} dB</span>` : ""}
-        ${corrida.metricas.snrDesp != null ? `<span class="chip">SNR después ${corrida.metricas.snrDesp.toFixed(1)} dB</span>` : ""}
+        ${corrida.metricas.snrAntes != null ? `<span class="chip">SNR antes ${corrida.metricas.snrAntes.toFixed(1)} dB · vs limpia sintética</span>` : ""}
+        ${corrida.metricas.snrDesp != null ? `<span class="chip">SNR después ${corrida.metricas.snrDesp.toFixed(1)} dB · vs limpia sintética</span>` : ""}
       </div>
       <div class="lab-grid dos">
         <div><p class="muted">Tiempo · sucia y filtrada</p><div id="p-tiempo"></div></div>
         <div><p class="muted">Espectro después</p><div id="p-fft"></div></div>
-        <div><p class="muted">Magnitud |H(f)| en dB</p><div id="p-bode"></div></div>
+        <div><p class="muted">Magnitud |H(f)| en dB${bodeNota}</p><div id="p-bode"></div></div>
         <div><p class="muted">Polos y ceros</p><div id="p-polos"></div></div>
       </div>
       <div class="acciones">
@@ -776,7 +784,11 @@
       out.innerHTML = `
         <div class="bloque">
           <h2>${sel.justificacion}</h2>
-          <p>Latencia estimada: ${sel.latenciaMs.toFixed(2)} ms · fase lineal: ${sel.faseLineal ? "sí" : "no"}</p>
+          <p>${
+            sel.faseLineal
+              ? `Retardo de grupo FIR (constante): <strong>${sel.latenciaMs.toFixed(2)} ms</strong> = N / (2·fs). Fase lineal: sí.`
+              : `Latencia de referencia IIR: <strong>${sel.latenciaMs.toFixed(2)} ms</strong> = orden / fs (orden de magnitud). El retardo de grupo de un IIR <strong>no es constante</strong>: bajo en la banda de paso, pico cerca del corte o del notch. Fase lineal: no.`
+          }</p>
           <h3>Reglas usadas</h3>
           <ul>${sel.reglas.map((r) => `<li><strong>${r.id}</strong> — ${r.texto}</li>`).join("")}</ul>
           <h3>Descartes</h3>
@@ -918,6 +930,11 @@
         polos: c.filtro.polos,
       },
       metricas: c.metricas,
+      notas: {
+        snr: "snrAntes y snrDesp son snrDb(limpia_sintetica, medida) y snrDb(limpia_sintetica, y). No es SNR de planta real.",
+        bode: "La malla de Bode usa bins discretos; en un notch el mínimo graficado es el bin más cercano a f0, no −∞ dB en f0 exacta.",
+        latenciaIir: "Si el selector reportó latencia IIR, es orden/fs, no retardo de grupo constante.",
+      },
     });
     const json = JSON.stringify(mem, null, 2);
     vista.innerHTML = `
