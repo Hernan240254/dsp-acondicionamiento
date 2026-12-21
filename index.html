@@ -47,9 +47,9 @@
         <a href="#csv" data-nav="csv">CSV</a>
         <a href="#examen" data-nav="examen">Examen</a>
         <a href="#uso" data-nav="uso">Uso</a>
-        <span class="topnav-sep" aria-hidden="true"></span>
-        <a href="#entrar" id="nav-entrar">Entrar</a>
-        <a href="#registro" id="nav-registro" class="nav-cta">Crear cuenta</a>
+        <span class="topnav-sep" id="nav-auth-sep" hidden aria-hidden="true"></span>
+        <a href="#entrar" id="nav-entrar" hidden>Entrar</a>
+        <a href="#registro" id="nav-registro" class="nav-cta" hidden>Crear cuenta</a>
         <a href="#perfil" id="nav-perfil" hidden>Perfil</a>
       </nav>
     </header>
@@ -69,11 +69,11 @@
   <script src="motor.js?v=1"></script>
   <script src="graficos.js?v=1"></script>
   <script src="audio.js?v=2"></script>
-  <script src="contenido.js?v=4"></script>
+  <script src="contenido.js?v=5"></script>
   <script src="planta.js?v=2"></script>
-  <script src="publico.js?v=3"></script>
+  <script src="publico.js?v=4"></script>
   <script src="auth.js?v=1"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
   <script>
     (function () {
       const gc = globalThis.ConfigPublicoDSP && globalThis.ConfigPublicoDSP.goatCounter;

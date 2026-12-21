@@ -35,14 +35,14 @@
           titulo: "Qué es una muestra",
           parrafos: [
             "En el osciloscopio ves una curva continua (la tensión del acelerómetro o del encoder a lo largo del tiempo).",
-            "El conversor A/D toma el valor de esa curva cada T = 1/fs segundos. Con fs = 2000 Hz, T = 0,5 ms. La lista  x[0], x[1], x[2]…  es lo único que el filtro digital “ve”.",
+            "El conversor A/D toma el valor de esa curva cada T = 1/fs segundos. Con fs = 2000 Hz, T = 0,5 ms. La lista  x[0], x[1], x[2]…  es lo único que el filtro digital «ve».",
           ],
         },
         {
           titulo: "Nyquist (el tope del muestreo)",
           parrafos: [
             "Con fs = 2000 Hz puedes distinguir, como máximo, frecuencias de hasta fs/2 = 1000 Hz. Esa mitad se llama frecuencia de Nyquist.",
-            "30 Hz y 60 Hz están muy por debajo de 1000 Hz: este caso está bien muestreado. Si hubiera un tono de 1200 Hz sin filtro analógico antes del ADC, reaparecería en el espectro como otra frecuencia más baja (alias). Un FIR o un IIR posteriores no lo corrigen.",
+            "30 Hz y 60 Hz están muy por debajo de 1000 Hz: este caso está bien muestreado. Si hubiera un tono de 1200 Hz sin filtro anti-alias analógico antes del ADC, con fs = 2000 Hz se plegaría a 800 Hz (alias: |2000 − 1200| = 800). Un FIR o un IIR posteriores no lo corrigen.",
           ],
         },
         {
@@ -124,7 +124,7 @@
       intro:
         "Un FIR (respuesta finita al impulso) es una media ponderada de las últimas N+1 muestras de entrada. No usa la salida anterior. Por eso es estable. Si los coeficientes son simétricos, todas las frecuencias se retrasan lo mismo (fase lineal): el pulso llega más tarde, pero no se deforma.",
       ejemplo:
-        "El encoder manda un tren de pulsos. El PLC cuenta cada subida. Si filtras con un IIR, el flanco se “acuesta” y el conteo se corre. Un FIR Hamming sobre el mismo tren retrasa todo el tren unos milisegundos, pero el flanco sigue siendo un flanco. En el laboratorio: escenario Pulsos, familia FIR.",
+        "El encoder manda un tren de pulsos. El PLC cuenta cada subida. Si filtras con un IIR, el flanco se «acuesta» y el conteo se corre. Un FIR Hamming sobre el mismo tren retrasa todo el tren unos milisegundos, pero el flanco sigue siendo un flanco. En el laboratorio: escenario Pulsos, familia FIR.",
       secciones: [
         {
           titulo: "La cuenta que hace",
@@ -136,7 +136,7 @@
         {
           titulo: "Por qué importa el flanco",
           parrafos: [
-            "Un pulso tiene muchas frecuencias. Si unas se retrasan más que otras, el flanco se redondea. El PLC detecta la transición en otro instante y la velocidad “salta”.",
+            "Un pulso tiene muchas frecuencias. Si unas se retrasan más que otras, el flanco se redondea. El PLC detecta la transición en otro instante y la velocidad «salta».",
             "Fase lineal: el pulso entero se corre igual. Llega un poco tarde (latencia = N/2 muestras a fs = 2000 Hz), pero sigue contable.",
           ],
         },
@@ -150,7 +150,7 @@
       ],
       cierre: "Si el instante del flanco importa: FIR. Si solo quieres tumbar 60 Hz y el pulso no cuenta: mira el módulo IIR.",
       vida:
-        "Si el encoder “falla solo cuando filtras”, compara FIR e IIR en el mismo registro y mira el ancho del flanco, no solo el espectro.",
+        "Si el encoder «falla solo cuando filtras», compara FIR e IIR en el mismo registro y mira el ancho del flanco, no solo el espectro.",
       vidaConsejo: "No subas el orden FIR si el espectro ya cumple; cada coeficiente extra es retardo.",
       labGuia:
         "Escenario Pulsos. Familia FIR, ventana Hamming. El pulso debe seguir con flanco claro. Luego prueba IIR en el mismo registro y verás el flanco más suave.",
@@ -230,7 +230,7 @@
         {
           titulo: "Red frente a eje",
           parrafos: [
-            "Si 60 Hz eléctrico es más alto que 30 Hz, en escala lineal el 1× parece no estar. El notch no “arregla el motor”: quita la interferencia para que el pico de giro se lea.",
+            "Si 60 Hz eléctrico es más alto que 30 Hz, en escala lineal el 1× parece no estar. El notch no «arregla el motor»: quita la interferencia para que el pico de giro se lea.",
             "Siempre el mismo archivo, la misma fs, antes y después. Lo que se defiende es la diferencia medida, no una captura suelta.",
           ],
         },
@@ -278,13 +278,13 @@
           titulo: "FIR o IIR para contar",
           parrafos: [
             "Posición o velocidad fina: FIR de fase lineal. Retrasa el tren; no lo deforma.",
-            "Solo “¿hay pulsos?” y poca CPU: un IIR puede servir, aceptando distorsión de fase en altas frecuencias.",
+            "Solo «¿hay pulsos?» y poca CPU: un IIR puede servir, aceptando distorsión de fase en altas frecuencias.",
           ],
         },
         {
           titulo: "Arranque del variador",
           parrafos: [
-            "Al energizar el VFD, la conmutación se acopla por masa y por cables paralelos. El encoder “falla” unos segundos; el HMI sigue tranquilo.",
+            "Al energizar el VFD, la conmutación se acopla por masa y por cables paralelos. El encoder «falla» unos segundos; el HMI sigue tranquilo.",
             "Oficio: separar cables, blindar, filtrar a la entrada del PLC y revisar la masa del sensor. Graba el arranque y compáralo con marcha estable.",
           ],
         },
@@ -310,7 +310,7 @@
       gancho: "Un golpe de rodamiento no es una raya fija: monta un ritmo lento sobre un ruido más agudo.",
       ritmoModulo: "Envolvente = ritmo lento. Portadora = lo que vibra más rápido. Primero el caso de planta; AM es el dibujo del mismo mecanismo.",
       intro:
-        "En radio, AM sirve para transmitir un mensaje. En vibración el “mensaje” puede ser el golpe periódico de un rodamiento y la “portadora” una resonancia alta. El golpe no aparece como 30 Hz limpio: aparece como una amplitud que sube y baja sobre una banda más aguda.",
+        "En radio, AM sirve para transmitir un mensaje. En vibración el «mensaje» puede ser el golpe periódico de un rodamiento y la «portadora» una resonancia alta. El golpe no aparece como 30 Hz limpio: aparece como una amplitud que sube y baja sobre una banda más aguda.",
       ejemplo:
         "Motor 1800 rpm (30 Hz de giro) con un rodamiento picado. El espectro crudo está lleno. Recortas una banda alta, rectificas (valor absoluto) y pasas un pasabajos: sale un ritmo lento (la envolvente) a la frecuencia de paso de bola o de jaula. Eso no sustituye el notch de 60 Hz: si la red tapa todo, primero quita la red.",
       secciones: [
@@ -331,7 +331,7 @@
       ],
       cierre: "Golpe periódico en banda alta → rectificar y pasabajos. Tono de red → notch. No mezclar los dos oficios.",
       vida:
-        "“Ver la envolvente” en planta es esa cadena (banda + rectificar + pasabajos), no una metáfora.",
+        "«Ver la envolvente» en planta es esa cadena (banda + rectificar + pasabajos), no una metáfora.",
       vidaConsejo: "Si 60 Hz sigue dominando, la envolvente no milagra: primero el notch.",
       labGuia:
         "Abre Modulación y mira mensaje / portadora / envolvente. Después, en laboratorio, escenario vibración: quita 60 Hz y no esperes que el 1× sea el golpe del rodamiento.",
@@ -378,7 +378,7 @@
       ],
       cierre: "Declara el caso → lee descarte → lleva el filtro al laboratorio y mira SNR antes/después.",
       vida:
-        "La pregunta es: por qué este y no el otro. Si la respuesta es “me gusta”, no defiendes una parada.",
+        "La pregunta es: por qué este y no el otro. Si la respuesta es «me gusta», no defiendes una parada.",
       vidaConsejo: "Selector → laboratorio → SNR antes/después → JSON de memoria.",
       labGuia:
         "En Elegir filtro: primero red 60 Hz sin exigir fase lineal; después pulsos exigiendo fase lineal. Compara qué se descarta. Abre el laboratorio con esa familia.",

@@ -23,12 +23,25 @@
       .replace(/"/g, "&quot;");
   }
 
+  function cuentasPublicas() {
+    return globalThis.ConfigPublicoDSP?.cuentasPublicas === true;
+  }
+
   function actualizarBarraAuth() {
     const ses = Auth?.sesion();
     const reg = document.getElementById("nav-registro");
     const ent = document.getElementById("nav-entrar");
     const per = document.getElementById("nav-perfil");
+    const sep = document.getElementById("nav-auth-sep");
     if (!reg) return;
+    if (!cuentasPublicas()) {
+      reg.hidden = true;
+      ent.hidden = true;
+      per.hidden = true;
+      if (sep) sep.hidden = true;
+      return;
+    }
+    if (sep) sep.hidden = false;
     if (ses) {
       reg.hidden = true;
       ent.hidden = true;
@@ -128,10 +141,13 @@
     A.cortar();
     actualizarBarraAuth();
     const h = hash();
-    if (h === "registro") return pintarRegistro();
-    if (h === "entrar") return pintarEntrada();
-    if (h === "perfil") return pintarPerfil();
-    if (h === "recuperar") return pintarRecuperar();
+    if (h === "registro" || h === "entrar" || h === "perfil" || h === "recuperar") {
+      if (!cuentasPublicas()) return pintarUso();
+      if (h === "registro") return pintarRegistro();
+      if (h === "entrar") return pintarEntrada();
+      if (h === "perfil") return pintarPerfil();
+      return pintarRecuperar();
+    }
     if (h === "legal") return pintarLegal();
     if (h.startsWith("m/")) return pintarModulo(h.slice(2));
     if (h === "modulos") return pintarModulos();
@@ -310,15 +326,13 @@
       <div class="bloque">
         <h2>Qué es</h2>
         <p>Laboratorio didáctico de DSP y acondicionamiento. No sustituye normativa, curso oficial ni criterio en planta.</p>
-        <h2>Cuentas</h2>
-        <p><strong>Crear cuenta</strong> y <strong>Entrar</strong> guardan nombre, correo (como identificador) y contraseña <em>hasheada</em> en <code>localStorage</code> de este navegador. No enviamos esos datos a un servidor del laboratorio.</p>
-        <h2>Bitácora</h2>
-        <p>Se registran eventos de alta, entrada, salida y exportación para que puedas auditar el uso en demos o formación. Puedes descargarla desde Perfil.</p>
+        <h2>Datos en el navegador</h2>
+        <p>El avance de módulos se guarda en este navegador (almacenamiento local). No hay cuentas de usuario ni servidor de autenticación: el laboratorio está publicado como sitio estático.</p>
         <h2>Imágenes y motor</h2>
         <p>Fotos con licencia libre (ver Uso). Cálculos con motor DSP-ACOND 1.0.0, determinista, sin IA en tiempo de ejecución.</p>
         <h2>Acceso</h2>
         <p>El laboratorio web es gratuito y de estudio. No sustituye formación reglada ni el criterio del responsable en planta.</p>
-        <p><a href="#registro">Volver a crear cuenta</a> · <a href="#uso">Uso del laboratorio</a></p>
+        <p><a href="#uso">Uso del laboratorio</a></p>
       </div>`;
   }
 
@@ -494,7 +508,7 @@
         marcar(m.id);
         msg.hidden = false;
         msg.className = "msg ok";
-        const ses = Auth?.sesion();
+        const ses = cuentasPublicas() ? Auth?.sesion() : null;
         msg.innerHTML = `<strong>Módulo ${m.n} completado.</strong> Quedó en tu avance${
           ses ? ` (cuenta ${esc(ses.email)})` : " en este navegador"
         }.`;
@@ -965,7 +979,7 @@
       <h1>Uso del laboratorio</h1>
       <div class="bloque">
         <p>Material de estudio gratuito en la web. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
-        <p><strong>Entrar / Crear cuenta</strong> (opcional) guarda progreso y bitácora <strong>solo en este navegador</strong>. Lee <a href="#legal">términos y privacidad</a>.</p>
+        <p>El avance de los módulos se guarda <strong>solo en este navegador</strong>. No hay cuentas en servidor. Lee <a href="#legal">términos y privacidad</a>.</p>
         <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
         <h2>Acceso</h2>
         <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
