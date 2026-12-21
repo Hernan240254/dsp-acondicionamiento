@@ -761,30 +761,31 @@
   }
 
   function pintarSelector() {
+    const fmtDec = (x, n = 2) => Number(x).toFixed(n).replace(".", ",");
     setNav("selector");
     vista.innerHTML = `
       <h1>Elegir filtro</h1>
-      <p class="lead">Respondes con datos (fs, banda útil, interferencia, fase, orden, latencia). El motor aplica reglas fijas: recomendación, reglas activadas y diseños descartados con motivo.</p>
+      <p class="lead">Ingresa los parámetros del caso (frecuencia de muestreo, banda útil, interferencia, orden máximo, latencia y requisito de fase lineal). El motor evalúa reglas deterministas y muestra una recomendación, las reglas activadas y las alternativas descartadas con su justificación.</p>
       <div class="bloque">
-        <div class="controles">
+        <div class="controles controles-selector">
           <label>fs (Hz)<input id="s-fs" type="number" value="4000" /></label>
           <label>Banda útil (Hz)<input id="s-util" type="number" value="30" /></label>
           <label>Interferencia (Hz)<input id="s-int" type="number" value="60" /></label>
           <label>Orden máximo<input id="s-ord" type="number" value="32" /></label>
-          <label>Latencia máx. (ms)<input id="s-lat" type="number" value="20" /></label>
-          <label>Escenario
+          <label>Latencia máxima (ms)<input id="s-lat" type="number" value="20" /></label>
+          <label class="campo-escenario">Escenario
             <select id="s-esc">
-              <option value="red">Tono de red 50/60 Hz</option>
-              <option value="vfd">Armónicos de variador</option>
-              <option value="pulsos">Pulsos / flanco</option>
+              <option value="red">Red eléctrica (50/60 Hz)</option>
+              <option value="vfd">Armónicos de variador (VFD)</option>
+              <option value="pulsos">Pulsos / flancos</option>
               <option value="tono">Caso general</option>
             </select>
           </label>
           <label>Fase lineal
-            <select id="s-fase"><option value="no">No hace falta</option><option value="si">Obligatoria</option></select>
+            <select id="s-fase"><option value="no">No requerida</option><option value="si">Obligatoria</option></select>
           </label>
         </div>
-        <div class="acciones"><button type="button" class="btn" id="s-correr">Aplicar reglas</button></div>
+        <div class="acciones"><button type="button" class="btn" id="s-correr">Evaluar reglas</button></div>
       </div>
       <div id="s-out"></div>
     `;
@@ -809,12 +810,12 @@
           <h2>${sel.justificacion}</h2>
           <p>${
             sel.faseLineal
-              ? `Retardo de grupo FIR (constante): <strong>${sel.latenciaMs.toFixed(2)} ms</strong> = N / (2·fs). Fase lineal: sí.`
-              : `Latencia de referencia IIR: <strong>${sel.latenciaMs.toFixed(2)} ms</strong> = orden / fs (orden de magnitud). El retardo de grupo de un IIR <strong>no es constante</strong>: bajo en la banda de paso, pico cerca del corte o del notch. Fase lineal: no.`
+              ? `Retardo de grupo FIR (constante): <strong>${fmtDec(sel.latenciaMs, 2)} ms</strong> = N / (2·fs). Con fase lineal.`
+              : `Retardo de referencia IIR: <strong>${fmtDec(sel.latenciaMs, 2)} ms</strong> (orden / fs, solo orden de magnitud). El retardo de grupo de un IIR <strong>no es constante</strong>: es bajo en la banda de paso y aumenta de forma marcada cerca de la frecuencia de corte o de la muesca. Sin fase lineal.`
           }</p>
-          <h3>Reglas usadas</h3>
+          <h3>Reglas activadas</h3>
           <ul>${sel.reglas.map((r) => `<li><strong>${r.id}</strong> — ${r.texto}</li>`).join("")}</ul>
-          <h3>Descartes</h3>
+          <h3>Alternativas descartadas</h3>
           <ul>${sel.descartes.map((d) => `<li><strong>${d.familia}</strong> — ${d.motivo}</li>`).join("")}</ul>
           <div class="acciones">
             <button type="button" class="btn" id="s-lab">Llevar al laboratorio</button>

@@ -777,18 +777,27 @@
     const escenario = p.escenario || "tono";
     const reglas = [];
     const descartes = [];
+    const fmtHz = (x) => Number(x).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    const fmtNum = (x) => String(Number(x)).replace(".", ",");
+    const fmtDec = (x, n = 2) => Number(x).toFixed(n).replace(".", ",");
 
     if (!(fs > 0) || !(fUtil > 0) || !(fInterf > 0)) {
-      return { ok: false, error: "fs, banda útil e interferencia deben ser números positivos." };
+      return {
+        ok: false,
+        error: "La frecuencia de muestreo (fs), la banda útil y la interferencia deben ser valores positivos.",
+      };
     }
     if (fUtil >= fs / 2 || fInterf >= fs / 2) {
-      return { ok: false, error: "Nyquist: f útil y f de interferencia deben quedar bajo fs/2." };
+      return {
+        ok: false,
+        error: "Condición de Nyquist: la banda útil y la interferencia deben ser estrictamente menores que fs/2.",
+      };
     }
 
     const nyquist = fs / 2;
     reglas.push({
       id: "R-NYQ",
-      texto: `Nyquist: fs/2 = ${nyquist.toFixed(1)} Hz. Útil ${fUtil} Hz e interferencia ${fInterf} Hz quedan dentro.`,
+      texto: `Límite de Nyquist: fs/2 = ${fmtHz(nyquist)} Hz. Tanto la banda útil (${fmtNum(fUtil)} Hz) como la interferencia (${fmtNum(fInterf)} Hz) están por debajo de Nyquist.`,
     });
 
     const tonoEstrecho = Math.abs(fInterf - fUtil) > 0.08 * fs || escenario === "red" || escenario === "vfd";
@@ -798,25 +807,33 @@
       const fStop = fInterf > fUtil ? Math.max(fUtil * 1.15, fInterf * 0.85) : fUtil * 0.85;
       let orden = ordenFirEstimado(fs, fUtil, fStop, 40);
       if (orden > ordenMax) {
+        const ordenEstimado = orden;
         descartes.push({
-          familia: "FIR ventana",
-          motivo: `El orden estimado ${orden} supera el máximo ${ordenMax}.`,
+          familia: "FIR de orden estimado",
+          motivo: `El orden estimado (${ordenEstimado}) supera el máximo fijado (${ordenMax}); se ajustó al límite permitido.`,
         });
         orden = ordenMax;
       }
       const lat = latFirMs(orden);
       if (lat > latenciaMaxMs) {
         descartes.push({
-          familia: "FIR largo",
-          motivo: `Latencia de grupo ≈ ${lat.toFixed(1)} ms > ${latenciaMaxMs} ms.`,
+          familia: "Restricción de latencia",
+          motivo: `El retardo de grupo del FIR (${fmtDec(lat, 2)} ms) supera el máximo fijado (${fmtNum(latenciaMaxMs)} ms).`,
         });
       }
       reglas.push({
         id: "R-FASE",
-        texto: "Pediste fase lineal: un FIR de ventana conserva la forma de la onda; un IIR la tuerce.",
+        texto:
+          "Requisito de fase lineal: un filtro FIR simétrico conserva la forma de onda en la banda de paso (retardo de grupo constante), mientras que un IIR introduce distorsión de fase.",
       });
-      descartes.push({ familia: "IIR Butterworth/Chebyshev", motivo: "Fase no lineal: incompatible con fase lineal obligatoria." });
-      descartes.push({ familia: "IIR notch", motivo: "El notch IIR no es de fase lineal." });
+      descartes.push({
+        familia: "IIR Butterworth / Chebyshev I",
+        motivo: "Presentan fase no lineal; incompatibles con el requisito de fase lineal obligatoria.",
+      });
+      descartes.push({
+        familia: "Notch IIR",
+        motivo: "No ofrece fase lineal (retardo de grupo pronunciado cerca de la muesca).",
+      });
       const tipo = fInterf > fUtil ? "pasabajos" : "pasaaltos";
       const fc = fInterf > fUtil ? (fUtil + Math.min(fInterf, nyquist * 0.95)) / 2 : (fUtil + fInterf) / 2;
       return {
@@ -831,43 +848,60 @@
         latenciaMs: latFirMs(orden),
         reglas,
         descartes,
-        justificacion: `FIR Hamming orden ${orden}, ${tipo}, fc ≈ ${fc.toFixed(1)} Hz. Fase lineal y transición hacia ${fInterf} Hz.`,
+        justificacion: `Filtro FIR ${tipo} (ventana Hamming, orden ${orden}, fc ≈ ${fmtHz(fc)} Hz) — fase lineal, transición hacia ${fmtNum(fInterf)} Hz.`,
       };
     }
 
     const esRed = Math.abs(fInterf - 50) < 1.5 || Math.abs(fInterf - 60) < 1.5 || escenario === "red";
     if (tonoEstrecho && esRed) {
+      const f0 = Math.abs(fInterf - 50) < 1.5 ? 50 : Math.abs(fInterf - 60) < 1.5 ? 60 : fInterf;
+      const notaAjuste = f0 !== fInterf ? ` (ajustado desde ${fmtNum(fInterf)} Hz)` : "";
       reglas.push({
         id: "R-RED",
-        texto: "Interferencia de red estrecha (50/60 Hz): un notch IIR de orden 2 la clava sin comerse la banda útil.",
+        texto:
+          "Interferencia de red de banda estrecha (50/60 Hz): un notch IIR de orden 2 la atenúa selectivamente sin afectar de forma relevante la banda útil.",
       });
-      descartes.push({ familia: "FIR pasabajos largo", motivo: "Gasta orden y latencia para un tono que un notch quita con 2 polos." });
-      descartes.push({ familia: "Butterworth pasabajos", motivo: "Si la útil está cerca de 50/60 Hz, el pasabajos recorta señal buena." });
+      descartes.push({
+        familia: "FIR pasabajos de orden alto",
+        motivo:
+          "Requiere mayor orden y latencia para rechazar un tono puntual que un notch de orden 2 (2 polos y 2 ceros) atenúa selectivamente.",
+      });
+      descartes.push({
+        familia: "Butterworth pasabajos",
+        motivo: "Si la banda útil está próxima a 50/60 Hz, la zona de transición del pasabajos atenúa parte de la señal útil.",
+      });
       return {
         ok: true,
         familia: "notch",
         tipo: "notch",
         orden: 2,
-        f0: Math.abs(fInterf - 50) < 1.5 ? 50 : Math.abs(fInterf - 60) < 1.5 ? 60 : fInterf,
+        f0,
         Q: 12,
         fs,
         faseLineal: false,
         latenciaMs: (2 / fs) * 1000,
         reglas,
         descartes,
-        justificacion: `Notch IIR en ${fInterf} Hz, Q=12. Orden 2, latencia mínima.`,
+        justificacion: `Filtro notch IIR en ${fmtNum(f0)} Hz${notaAjuste} (Q = 12, orden 2) — baja latencia.`,
       };
     }
 
     if (escenario === "vfd" && fInterf > fUtil * 2) {
       reglas.push({
         id: "R-VFD",
-        texto: "El variador mete energía alta respecto a la vibración útil: pasabajos IIR Butterworth, fase no crítica.",
+        texto:
+          "Interferencia de variador (VFD) por encima de la banda útil: se recomienda un pasabajos IIR Butterworth, ya que la fase lineal no es obligatoria.",
       });
       const orden = Math.min(ordenMax, 4);
       const fc = Math.min(nyquist * 0.9, (fUtil * 1.4 + fInterf * 0.35) / 1.75);
-      descartes.push({ familia: "FIR fase lineal", motivo: "No pediste fase lineal; el IIR llega al corte con menos orden." });
-      descartes.push({ familia: "notch", motivo: "El VFD no es un solo tono: hay armónicos; un pasabajos cubre la banda." });
+      descartes.push({
+        familia: "FIR de fase lineal",
+        motivo: "Sin requisito de fase lineal, un filtro IIR alcanza la atenuación requerida con menor orden y retardo.",
+      });
+      descartes.push({
+        familia: "Notch IIR",
+        motivo: "El ruido de un variador contiene múltiples armónicos, no un único tono; un pasabajos atenúa toda la banda superior.",
+      });
       return {
         ok: true,
         familia: "butterworth",
@@ -879,16 +913,20 @@
         latenciaMs: (orden / fs) * 1000,
         reglas,
         descartes,
-        justificacion: `Butterworth pasabajos orden ${orden}, fc ≈ ${fc.toFixed(1)} Hz, para dejar la vibración y tumbar el VFD.`,
+        justificacion: `Filtro Butterworth pasabajos (orden ${orden}, fc ≈ ${fmtHz(fc)} Hz) — preserva la vibración útil y atenúa los armónicos del VFD.`,
       };
     }
 
     if (ordenMax <= 6) {
       reglas.push({
         id: "R-ORDEN",
-        texto: "Orden máximo bajo: IIR Chebyshev I da transición más dura que Butterworth, a cambio de rizado.",
+        texto:
+          "Límite de orden bajo (≤ 6): un IIR Chebyshev I logra una banda de transición más estrecha que Butterworth, a costa de rizado en la banda de paso.",
       });
-      descartes.push({ familia: "FIR", motivo: "Un FIR con orden ≤ 6 no alcanza atenuación seria." });
+      descartes.push({
+        familia: "FIR",
+        motivo: "Con un orden ≤ 6, un filtro FIR no logra selectividad ni atenuación suficientes en la banda de rechazo.",
+      });
       const tipo = fInterf > fUtil ? "pasabajos" : "pasaaltos";
       const fc = (fUtil + fInterf) / 2;
       return {
@@ -903,18 +941,22 @@
         latenciaMs: (4 / fs) * 1000,
         reglas,
         descartes,
-        justificacion: `Chebyshev I ${tipo} orden ${Math.min(4, ordenMax)}, rizado 0,5 dB, fc ≈ ${fc.toFixed(1)} Hz.`,
+        justificacion: `Filtro Chebyshev I ${tipo} (orden ${Math.min(4, ordenMax)}, rizado 0,5 dB, fc ≈ ${fmtHz(fc)} Hz).`,
       };
     }
 
     reglas.push({
       id: "R-DEF",
-      texto: "Caso general sin fase lineal: Butterworth pasabajos/pasaaltos, compromiso clásico de planta.",
+      texto:
+        "Caso general sin requisito de fase lineal: Butterworth ofrece respuesta máximamente plana en la banda de paso y una implementación clásica estable.",
     });
     const tipo = fInterf > fUtil ? "pasabajos" : "pasaaltos";
     const fc = (fUtil + fInterf) / 2;
     const orden = Math.min(4, ordenMax);
-    descartes.push({ familia: "Chebyshev I", motivo: "No hace falta rizado de paso si Butterworth ya separa útil e interferencia." });
+    descartes.push({
+      familia: "Chebyshev I",
+      motivo: "No se justifica introducir rizado en la banda de paso cuando Butterworth ofrece una separación adecuada.",
+    });
     return {
       ok: true,
       familia: "butterworth",
@@ -926,7 +968,7 @@
       latenciaMs: (orden / fs) * 1000,
       reglas,
       descartes,
-      justificacion: `Butterworth ${tipo} orden ${orden}, fc ≈ ${fc.toFixed(1)} Hz.`,
+      justificacion: `Filtro Butterworth ${tipo} (orden ${orden}, fc ≈ ${fmtHz(fc)} Hz).`,
     };
   }
 

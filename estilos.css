@@ -190,6 +190,12 @@ h1 span { color: var(--marca); }
   gap: 0.7rem;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 }
+.controles-selector label { min-width: 0; }
+.controles-selector select { width: 100%; }
+@media (min-width: 52rem) {
+  .controles-selector { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .controles-selector .campo-escenario { grid-column: span 2; }
+}
 label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; font-weight: 600; }
 input, select, textarea {
   font: inherit;
