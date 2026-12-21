@@ -9,103 +9,102 @@
   const A_NAVE = "assets/planta/nave-maquinaria.mp3";
   const A_FUERTE = "assets/planta/maquina-fuerte.mp3";
 
-  /** Escena de fábrica por módulo: ver + oír planta, no banco de laboratorio. */
   const PLANTA = {
     sensor: {
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_NAVE,
-      oir: "Oír la nave (máquinas en marcha)",
-      titulo: "El sensor está en esa máquina, no en el cuaderno",
-      pie: "Nave metalúrgica. El acelerómetro o el encoder viven pegados al equipo. Lo que oyes es el ambiente de planta; el instrumento después lo convierte en números.",
+      oir: "Oír el ambiente de planta",
+      titulo: "El sensor está en la máquina",
+      pie: "El acelerómetro o el encoder van pegados al equipo. El sonido es el ambiente; el instrumento después lo convierte en números a fs = 2000 Hz.",
       historia:
-        "Antes de hablar de x[n], párate junto a la línea. El motor ya gira, el aire huele a aceite y hay un zumbido continuo. El técnico no «muestrea una senoide»: pega un sensor, mira si el cable llega al tablero y pregunta a qué rpm está el eje. Recién entonces el conversor empieza a guardar una muestra cada 1/fs segundos. Si esa cadena falla, el filtro digital no rescata el caso.",
+        "El técnico no empieza por x[n]. Pega el sensor, confirma rpm (aquí, 1800 → 30 Hz) y que el cable llega al tablero. Recién el ADC guarda una muestra cada 0,5 ms. Si esa cadena falla, el filtro digital no recupera el caso.",
       consejo:
-        "Oye la nave. Luego oye «lo que mide el instrumento»: son dos capas distintas. Una es la fábrica; la otra es el registro que el PLC o el analizador sí pueden guardar.",
+        "El video es contexto. El cálculo está en el recuadro del ejemplo (30 Hz, 60 Hz, 2000 Hz).",
     },
     ruido: {
       video: V_LINEA,
       poster: P_LINEA,
       audio: A_HUM,
-      oir: "Oír el zumbido de planta",
-      titulo: "Ese zumbido no es un solo problema",
-      pie: "Máquina de línea en marcha. El oído mezcla red eléctrica, conmutación del variador y ruido de la nave. El espectro, no el oído solo, separa los tres.",
+      oir: "Oír el zumbido (red + máquina)",
+      titulo: "El oído mezcla; el espectro separa",
+      pie: "Máquina en marcha. Juntos suenan red, variador y nave. En el espectro: raya en 60 Hz (red), a veces peine del VFD, y 30 Hz del eje.",
       historia:
-        "En planta el 60 Hz no se presenta como una fórmula: se presenta como un ronroneo que tapa el pico del eje. El variador, al arrancar, añade un «chisporroteo» eléctrico que se cuela por tierra y por cables paralelos. La deriva es más lenta: el técnico ve el cero del instrumento irse mientras la máquina sigue igual. Tres suciedades, tres oficios.",
+        "En este laboratorio el caso fijo es: 30 Hz de giro tapado por 60 Hz de red. El variador, al arrancar, añade un peine de armónicos por tierra o cables paralelos. La deriva es otra cosa: el cero del instrumento se va despacio. Tres firmas, tres filtros.",
       consejo:
-        "Escucha el zumbido y pregúntate: ¿es tono fijo (red), es más sucio al arrancar (VFD) o el nivel se va de a poco (deriva)? Después abre el laboratorio para ver esas tres firmas en el espectro.",
+        "Pregunta: ¿raya fija (notch), peine al arrancar (pasabajos + cableado) o cero que se va (pasaaltos)? Luego abre el laboratorio.",
     },
     fir: {
       video: V_LINEA,
       poster: P_LINEA,
       audio: A_FUERTE,
-      oir: "Oír golpes y flancos de la máquina",
-      titulo: "El pulso de planta no perdona un flanco redondeado",
-      pie: "La máquina pega y gira. Si filtras mal, el PLC cuenta tarde o de más. Un FIR de fase lineal retrasa todo el tren, pero el golpe sigue siendo un golpe.",
+      oir: "Oír golpes de máquina (flancos)",
+      titulo: "El encoder se cuenta por flancos",
+      pie: "Si el filtro redondea el pulso, el PLC cuenta tarde o de más. Un FIR retrasa el tren entero; el flanco sigue siendo flanco.",
       historia:
-        "En la línea el encoder no «suena a senoide». Suena a golpes regulares mezclados con el ruido de la nave. El operador ve la pieza avanzar bien; el programa de posición, no. Ahí el oficio no es poner el filtro más agresivo: es no deformar el flanco. El FIR existe para eso: la pieza sigue llegando un milisegundo más tarde, pero el conteo no se vuelve loco.",
+        "Mismo motor, ahora el canal es el encoder. El HMI puede verse bien y el programa de posición no. El oficio no es el filtro más agresivo: es no deformar el flanco. FIR Hamming sobre el escenario Pulsos.",
       consejo:
-        "Oye los golpes de la máquina. En el laboratorio compara FIR e IIR sobre el mismo tren de pulsos: el IIR suele «acostar» el flanco; el FIR lo retrasa entero.",
+        "En el laboratorio compara FIR e IIR en el mismo tren. El IIR suele suavizar el flanco; el FIR lo corre de a un bloque.",
     },
     iir: {
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_HUM,
-      oir: "Oír la nave (el 60 Hz está ahí)",
-      titulo: "El notch se decide junto al tablero, no en el pizarrón",
-      pie: "Nave en producción. Quitar el tono de red con un IIR de pocos polos es lo que el técnico hace cuando el oído y el espectro coinciden en «es la red, no el eje».",
+      oir: "Oír el tono continuo (candidato a 60 Hz)",
+      titulo: "Notch para la raya de red",
+      pie: "Para tumbar 60 Hz y ver 30 Hz basta un IIR corto. El mismo filtro no es el primero si hoy cuentas pulsos.",
       historia:
-        "En el tablero de planta no hay tiempo para un FIR de 80 coeficientes si el problema es un tono estrecho de 60 Hz. El IIR (Butterworth, Chebyshev o notch) cabe en el micro y corta fuerte. La contrapartida la sientes en pulsos: la fase se tuerce. Por eso el mismo filtro que «limpia» la vibración puede estropear un encoder. La planta te obliga a elegir según el oficio del día.",
+        "Caso A: vibración, f0 = 60 Hz, fase no crítica → notch. Caso B: encoder → no empieces por este IIR. El laboratorio muestra polos y el hueco en Bode.",
       consejo:
-        "Oye el zumbido continuo de la nave: eso es candidato a notch. Si el caso del día fueran pulsos, no empieces por este filtro.",
+        "Notch en 60 Hz, mira polos. Si el caso del día es pulsos, cambia de escenario.",
     },
     vibracion: {
       video: V_LINEA,
       poster: P_LINEA,
       audio: A_HUM,
-      oir: "Oír el motor de línea (1× debajo del zumbido)",
-      titulo: "1800 rpm es un motor que oyes; 30 Hz es el pico que mides",
-      pie: "Máquina industrial girando. El oído oye el conjunto. El 1× (una vez por revolución) y el 2× (desalineación, acoplamiento) solo se defienden cuando los ves en el espectro, con rpm y punto de medida anotados.",
+      oir: "Oír el motor de línea",
+      titulo: "1800 rpm = 30 Hz en el espectro",
+      pie: "rpm / 60 = hertz. 1× = 30 Hz. 2× = 60 Hz mecánico. La red también está en 60 Hz: por eso hace falta antes/después con notch.",
       historia:
-        "Un motor a 1800 rpm no «es 30 Hz» en la conversación de planta: es ese equipo que está ahí, caliente, con guarda y con un técnico preguntando si el pico creció respecto al mes pasado. Divides 1800 entre 60 y obtienes 30 Hz: esa es la 1×. Si 60 Hz de la red tapa ese pico, el oído no te va a salvar: oyes la nave, no el eje. Por eso primero acondicionas (a menudo un notch) y después interpretas 1× y 2×.",
+        "En ronda preguntan si el pico creció y si es mecánico o eléctrico. Divides 1800 entre 60: 30 Hz es el giro. Si 60 Hz eléctrico tapa ese pico, primero notch y luego lees 1× y 2× en el mismo registro, misma fs.",
       consejo:
-        "Mira el video y oye la nave. Luego, en el instrumento, busca 30 Hz y 60 Hz en el mismo registro. Lo defendible es decir: «el pico de giro estaba tapado por la red; después del notch reaparece».",
+        "En el instrumento busca 30 Hz y 60 Hz. Frase defendible: «el 1× estaba tapado por la red; después del notch reaparece».",
     },
     pulsos: {
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_FUERTE,
-      oir: "Oír la máquina (el HMI sigue «bien»)",
-      titulo: "La máquina se ve bien; el encoder, no",
-      pie: "La nave sigue produciendo. El operador mira el movimiento y dice que está bien. El programa de velocidad, no. El defecto suele estar en el cable del encoder al arrancar el variador, no en la animación de la pantalla.",
+      oir: "Oír un tramo fuerte (tipo arranque)",
+      titulo: "La pantalla bien, el conteo mal",
+      pie: "Al arrancar el variador el encoder se ensucia unos segundos. El HMI no lo cuenta. Graba el transitorio.",
       historia:
-        "Este es el caso más injusto de planta: la pieza se mueve, el HMI muestra una animación tranquila y el PLC pierde cuentas. Casi nunca es «el sensor malo». Es el variador que arranca, se cuela por masa y por un cable que corre paralelo al de potencia, y ensucia el tren de pulsos unos segundos. Por eso se graba el arranque y se compara con marcha estable: el transitorio cuenta la historia.",
+        "Misma línea: motor + encoder + VFD. El defecto típico es acoplamiento por masa y cable paralelo en el arranque, no «sensor malo». En el laboratorio el tren de pulsos; FIR si el flanco no puede acostarse.",
       consejo:
-        "Oye la máquina fuerte (como un arranque sucio). En el laboratorio mira el tren de pulsos y no dejes que un IIR redondee el flanco si el conteo es lo que se cobra.",
+        "Compara arranque y marcha estable. En el lab, FIR vs IIR sobre Pulsos.",
     },
     modulacion: {
       video: V_LINEA,
       poster: P_LINEA,
       audio: A_NAVE,
-      oir: "Oír la nave (golpes sobre el zumbido)",
-      titulo: "El rodamiento no canta un tono: modula lo que ya suena",
-      pie: "Línea en marcha. Un golpe de rodamiento no se oye como una nota de piano: aparece como una envolvente lenta montada sobre un ruido más agudo. En planta se rectifica y se pasa un pasabajos; no se «adivina» el AM.",
+      oir: "Oír si hay un ritmo lento encima",
+      titulo: "Golpe de rodamiento ≠ raya de 30 Hz",
+      pie: "Un picado suele modular una banda más aguda. Se recorta esa banda, se rectifica y se pasa un pasabajos (envolvente). No es el notch de 60 Hz.",
       historia:
-        "El técnico experimentado habla de «oír la envolvente» porque en la nave el defecto de rodamiento llega como un golpeteo periódico encima del zumbido. Eso es la misma idea que AM: una portadora (resonancia, ruido de alta frecuencia) cuya amplitud sigue al golpe. Por eso a veces no filtras solo la vibración cruda: recortas una banda, rectificas y miras la envolvente. El laboratorio de AM te muestra el mecanismo; la fábrica te muestra por qué importa.",
+        "Si el caso de hoy es 60 Hz tapando 30 Hz, no es este módulo. Aquí el defecto es un golpeteo periódico. El menú Modulación dibuja AM para ver el mecanismo: amplitud que sigue un mensaje lento.",
       consejo:
-        "Oye la nave con atención a si hay un ritmo más lento encima del zumbido. Eso, en el instrumento, es candidato a demodular envolvente —después de no dejar que 60 Hz lo tape todo.",
+        "Primero quita 60 Hz si tapa todo. La envolvente no sustituye ese paso.",
     },
     criterio: {
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_HUM,
-      oir: "Oír la planta antes de elegir filtro",
-      titulo: "La regla se escribe después de haber estado junto a la máquina",
-      pie: "Nave en producción. El catálogo de filtros es enorme. Lo profesional es anotar fs, rpm, interferencia y si el flanco importa —con la máquina a la vista— y recién entonces aplicar la regla.",
+      oir: "Oír planta (luego declara números)",
+      titulo: "Dos casos, dos reglas",
+      pie: "Caso A: 60 Hz, fase no crítica → notch. Caso B: encoder, flanco sagrado → FIR. El selector lista qué descarta.",
       historia:
-        "En reunión de planta nadie paga un nombre de filtro. Pagan una decisión: parar o no, cambiar un rodamiento o revisar tierra, filtrar pulsos o quitar 60 Hz. El selector de esta app no sustituye esa ronda: ordena lo que ya viste y oíste. Si no puedes decir «fase lineal porque el encoder cuenta flancos» o «notch porque el oído y el espectro coinciden en la red», la recomendación no se defiende.",
+        "Nadie paga el nombre del filtro. Pagan: ¿parar, tierra, o pulsos? Declara fs = 2000 Hz y si la fase importa. Lee los descartes. Lleva esa familia al laboratorio.",
       consejo:
-        "Oye la nave, decide qué oficio es (vibración, pulsos, red) y entonces usa Elegir filtro. Lleva el resultado al laboratorio y guarda la memoria de cálculo.",
+        "Prueba A y B en Elegir filtro. Guarda la memoria de cálculo.",
     },
   };
 

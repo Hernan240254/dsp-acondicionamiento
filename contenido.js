@@ -24,41 +24,42 @@
       n: "01",
       titulo: "Del sensor al número",
       foto: "lab",
-      gancho: "El PLC no ve voltios: ve muestras tomadas cada 1/fs segundos.",
+      gancho: "El PLC no ve la curva del osciloscopio: ve una lista de números, una muestra cada 1/fs segundos.",
       intro:
-        "Antes de los filtros digitales hay que fijar qué entra al programa: una lista de números x[n], no la curva continua x(t). El muestreo define lo que podrás recuperar después; un filtro mal elegido puede arreglar ruido, pero no borra un error de alias. No hace falta correr: este módulo solo arma el vocabulario que usarás en planta.",
-      ritmoModulo:
-        "Si un término suena raro, oye primero la nave y vuelve al texto después de ver el registro del instrumento.",
+        "Antes de filtrar hay que saber qué entra al programa. El sensor da una tensión continua. El conversor A/D la convierte en números. El filtro digital solo opera sobre esos números. Si el muestreo está mal, el filtro no recupera lo que nunca se guardó.",
+      ejemplo:
+        "Motor a 1800 rpm (el eje da 30 vueltas por segundo → 30 Hz). Interferencia de la red a 60 Hz. El instrumento muestrea a fs = 2000 Hz (una muestra cada 0,5 ms). En este laboratorio esos tres números se repiten: 30 Hz útil, 60 Hz molesto, 2000 Hz de muestreo.",
+      ritmoModulo: "Lee el ejemplo numérico primero; el video es el contexto, no el cálculo.",
       secciones: [
         {
-          titulo: "De x(t) a x[n]",
+          titulo: "Qué es una muestra",
           parrafos: [
-            "El acelerómetro o el canal del osciloscopio muestran una tensión que cambia en el tiempo: eso es la señal continua x(t).",
-            "El conversor A/D toma una muestra cada T = 1/fs segundos. La secuencia x[0], x[1], x[2]… es x[n]. Todo el DSP de esta aplicación opera sobre esa lista.",
+            "En el osciloscopio ves una curva continua (la tensión del acelerómetro o del encoder a lo largo del tiempo).",
+            "El conversor A/D toma el valor de esa curva cada T = 1/fs segundos. Con fs = 2000 Hz, T = 0,5 ms. La lista  x[0], x[1], x[2]…  es lo único que el filtro digital “ve”.",
           ],
         },
         {
-          titulo: "Nyquist y aliasing",
+          titulo: "Nyquist (el tope del muestreo)",
           parrafos: [
-            "Con fs = 2000 Hz, el tope sin ambigüedad es fs/2 = 1000 Hz (frecuencia de Nyquist).",
-            "Si hay energía por encima de 1000 Hz, reaparece en el espectro como si fuera otra frecuencia más baja. Eso es aliasing: ocurre al muestrear mal o sin anti-alias analógico, y ningún FIR o IIR lo corrige después.",
+            "Con fs = 2000 Hz puedes distinguir, como máximo, frecuencias de hasta fs/2 = 1000 Hz. Esa mitad se llama frecuencia de Nyquist.",
+            "30 Hz y 60 Hz están muy por debajo de 1000 Hz: este caso está bien muestreado. Si hubiera un tono de 1200 Hz sin filtro analógico antes del ADC, reaparecería en el espectro como otra frecuencia más baja (alias). Un FIR o un IIR posteriores no lo corrigen.",
           ],
         },
         {
-          titulo: "Cadena de acondicionamiento",
+          titulo: "Orden de la cadena",
           parrafos: [
-            "Acondicionar incluye ganancia (que el ADC no sature), cableado y masa, filtro anti-alias antes del ADC y, ya en digital, el filtro que estudiarás en los siguientes módulos.",
-            "Orden útil: sensor → acondicionador → ADC → x[n] → filtro digital → diagnóstico o control.",
+            "Acondicionar no es solo el filtro digital. También: ganancia para no saturar el ADC, tierra y cableado, y un anti-alias analógico antes de muestrear.",
+            "Orden: sensor → acondicionador analógico → ADC → lista de muestras → filtro digital → diagnóstico o control.",
           ],
         },
       ],
       cierre:
-        "Quédate con esta cadena: sensor analógico → ADC → números x[n] → recién ahí hablamos de filtros digitales.",
+        "Cadena a recordar: sensor → ADC → números. Recién ahí tiene sentido hablar de FIR, IIR o notch.",
       vida:
-        "En el banco, si el trazo del osciloscopio trae dientes o líneas en el espectro que no cuadran con el giro del motor, revisa fs y el filtro de entrada antes de discutir Butterworth. Un filtro digital solo limpia lo que ya quedó bien muestreado.",
+        "Si en el espectro ves líneas que no cuadran con 30 Hz ni con 60 Hz, mira fs y el anti-alias antes de elegir Butterworth. El filtro digital solo limpia lo que ya quedó bien muestreado.",
       vidaConsejo: "Si las frecuencias no tienen sentido físico, sospecha muestreo o alias primero.",
       labGuia:
-        "Esto ya es el registro del instrumento, no la nave. Cambia fs y mira el espectro: si las frecuencias no cuadran con el giro que viste arriba, sospecha muestreo.",
+        "Registro a fs = 2000 Hz. Busca 30 Hz (eje) y 60 Hz (red). Si al bajar fs los picos se mueven de sitio, estás viendo alias, no un motor distinto.",
       labEscenario: "instrumento",
       quiz: [
         { p: "Con fs = 2 kHz, ¿cuál es Nyquist?", ok: 1, ops: ["2 kHz", "1 kHz", "500 Hz"] },
@@ -71,39 +72,41 @@
       n: "02",
       titulo: "Ruido de planta",
       foto: "red",
-      gancho: "60 Hz, variador y deriva: tres problemas distintos y tres respuestas distintas.",
-      ritmoModulo: "Si dudas, mira el espectro: te dice si el cuento es red, variador o deriva.",
+      gancho: "60 Hz de red, suciedad del variador y deriva lenta: tres problemas, tres filtros distintos.",
+      ritmoModulo: "Mira el espectro: una raya fina, una familia de rayas, o un nivel que se va despacio.",
       intro:
-        "En un tablero real la señal útil casi nunca viaja sola. Conviven el tono de la red eléctrica, los armónicos del variador, deriva lenta del sensor y ruido de ancho banda. Reconocer la forma de cada uno evita aplicar el filtro equivocado.",
+        "La señal útil casi nunca viaja sola. En el mismo registro conviven el tono de la red, armónicos del variador, deriva del sensor y ruido de fondo. Si no reconoces cuál es cuál, aplicas el filtro equivocado.",
+      ejemplo:
+        "Mismo motor: 1800 rpm → 30 Hz (pico 1× del eje). En el espectro suele aparecer también una raya en 60 Hz, a menudo más alta que la de 30 Hz. Eso no es que el motor gire a 3600 rpm: es interferencia de la red. El notch ataca 60 Hz; el 30 Hz debe quedarse.",
       secciones: [
         {
-          titulo: "El tono de red (50 o 60 Hz)",
+          titulo: "Tono de red (50 o 60 Hz)",
           parrafos: [
-            "La red deja una línea estrecha en 50 o 60 Hz (y armónicos). En vibración de motor suele ser más fuerte que el pico del eje y tapa el diagnóstico.",
-            "Un filtro notch IIR en 60 Hz puede atacar solo esa frecuencia sin tumbar toda la banda útil de baja frecuencia. Es un oficio habitual antes de interpretar 1x y 2x de giro.",
+            "La red deja una raya estrecha en 50 o 60 Hz (y a veces armónicos 120, 180…). En vibración esa raya tapa el 1× del eje.",
+            "Un notch IIR en 60 Hz recorta esa frecuencia y deja el resto de baja frecuencia. Después sí puedes leer 30 Hz (1×) y 60 Hz mecánico (2×) sin confundirlos con la red.",
           ],
         },
         {
-          titulo: "Variador de frecuencia (VFD)",
+          titulo: "Variador (VFD)",
           parrafos: [
-            "El variador conmuta los semiconductores a frecuencias de kilohertz. Eso no es un solo tono: aparece una familia de armónicos y, si el cableado es malo, se acopla a líneas de señal.",
-            "A menudo hace falta un pasabajos que limite la banda donde interesa tu medida (por ejemplo vibración por debajo de 500 Hz), además de buena tierra y separación de cables.",
+            "El variador conmuta a kilohertz. No es una sola raya: es un peine de armónicos. Si el cable de señal corre junto al de potencia, ese peine se cuela en la medida.",
+            "Además de tierra y separación de cables, suele hacer falta un pasabajos (por ejemplo cortar por encima de 500 Hz si tu vibración útil está debajo).",
           ],
         },
         {
-          titulo: "Deriva y ruido de fondo",
+          titulo: "Deriva y granulado",
           parrafos: [
-            "La deriva DC es un cambio muy lento del nivel (tendencia, offset del amplificador). Se corrige con pasaaltos muy bajos o restando la media, según el instrumento.",
-            "El ruido blanco o granulado no se elimina con un notch: piden más ganancia en señal útil, mejor apantallamiento o promediar si el proceso lo permite.",
+            "Deriva: el cero del instrumento se va despacio (offset). Se trata con pasaaltos muy bajo o restando la media, no con un notch.",
+            "Ruido granulado en todo el espectro: el notch no lo quita. Hace falta mejor apantallamiento, más señal útil o promediar si el proceso lo permite.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Antes de pulsar Calcular: ¿el problema es una raya (notch), un peine (pasabajos + cableado) o un cero que se va (pasaaltos)?",
       vida:
-        "Cuando al arrancar el variador el encoder pierde pulsos o el acelerómetro se inunda, el HMI puede seguir mostrando OK. El problema suele estar en la línea de señal, la tierra o el acoplamiento del VFD, no en la pantalla.",
-      vidaConsejo: "Mira el espectro antes de subir la ganancia a ciegas: si crece todo el ruido, solo amplificas el problema.",
+        "Al arrancar el variador el acelerómetro se inunda y el HMI sigue en OK. Mira espectro y tierra; no subas ganancia a ciegas.",
+      vidaConsejo: "Si al subir ganancia crece todo el ruido, solo amplificas el problema.",
       labGuia:
-        "Registro de vibración sucio: red + eje. Prueba notch 60 Hz y compara con el zumbido que oíste en la fábrica. El oído oye todo junto; el espectro separa.",
+        "Escenario de vibración: 30 Hz + 60 Hz juntos. Aplica notch en 60 Hz y compara el espectro antes y después. El 30 Hz debe seguir ahí.",
       labEscenario: "vibracion",
       quiz: [
         { p: "Un tono de 60 Hz se ataca mejor con…", ok: 1, ops: ["Un FIR de orden 4", "Un notch IIR", "Subir la ganancia"] },
@@ -116,39 +119,41 @@
       n: "03",
       titulo: "FIR: la fase no se tuerce",
       foto: "chip",
-      gancho: "Si el instante del flanco importa, suele ganar un FIR de fase lineal.",
-      ritmoModulo: "El FIR es para cuando el instante del flanco importa; no porque sea de moda.",
+      gancho: "Si el PLC cuenta flancos del encoder, el filtro no puede redondearlos. Ahí suele ganar un FIR.",
+      ritmoModulo: "FIR = suma de muestras de entrada, sin realimentar la salida.",
       intro:
-        "Los filtros FIR (respuesta finita al impulso) son una suma ponderada de muestras pasadas: no realimentan la salida. Eso los hace estables por construcción y, con coeficientes simétricos, preservan la forma de onda porque todas las frecuencias se retrasan igual.",
+        "Un FIR (respuesta finita al impulso) es una media ponderada de las últimas N+1 muestras de entrada. No usa la salida anterior. Por eso es estable. Si los coeficientes son simétricos, todas las frecuencias se retrasan lo mismo (fase lineal): el pulso llega más tarde, pero no se deforma.",
+      ejemplo:
+        "El encoder manda un tren de pulsos. El PLC cuenta cada subida. Si filtras con un IIR, el flanco se “acuesta” y el conteo se corre. Un FIR Hamming sobre el mismo tren retrasa todo el tren unos milisegundos, pero el flanco sigue siendo un flanco. En el laboratorio: escenario Pulsos, familia FIR.",
       secciones: [
         {
-          titulo: "Qué calcula un FIR",
+          titulo: "La cuenta que hace",
           parrafos: [
-            "La ecuación es y[n] = b0·x[n] + b1·x[n−1] + … + bN·x[n−N]. Cada coeficiente bk es un peso del histórico de entrada.",
-            "No hay términos y[n−1] en la salida: el filtro no recuerda su propia salida, solo la entrada. Por eso el diseño es transparente y fácil de auditar coeficiente por coeficiente.",
+            "y[n] = b0·x[n] + b1·x[n−1] + … + bN·x[n−N]. Cada b es el peso de una muestra pasada de la entrada.",
+            "No aparece y[n−1]: el filtro no se realimenta. Puedes listar los coeficientes y repetir el mismo número en otro equipo.",
           ],
         },
         {
-          titulo: "Fase lineal y pulsos",
+          titulo: "Por qué importa el flanco",
           parrafos: [
-            "En un tren de pulsos del encoder, el PLC cuenta flancos. Si el filtro retrasa algunas frecuencias más que otras (fase no lineal), el flanco se redondea o se corre en el tiempo.",
-            "Un FIR de fase lineal retrasa todo el pulso igual: puede llegar un poco más tarde, pero sigue siendo un pulso reconocible. Eso importa en velocidad, posición y conteos.",
+            "Un pulso tiene muchas frecuencias. Si unas se retrasan más que otras, el flanco se redondea. El PLC detecta la transición en otro instante y la velocidad “salta”.",
+            "Fase lineal: el pulso entero se corre igual. Llega un poco tarde (latencia = N/2 muestras a fs = 2000 Hz), pero sigue contable.",
           ],
         },
         {
-          titulo: "Ventanas al diseñar",
+          titulo: "Ventanas (Hamming y compañía)",
           parrafos: [
-            "En esta app el FIR se diseña con el método de ventana (Hamming, Hann, Blackman, Kaiser…): se define la respuesta ideal y se multiplica por una ventana para obtener coeficientes finitos.",
-            "Hamming es el equilibrio habitual en cursos: lóbulos laterales moderados y orden razonable. Blackman baja los lóbulos pero pide más coeficientes; Kaiser permite ajustar con un parámetro β.",
+            "Aquí el FIR se diseña por ventana: se parte de un filtro ideal infinito y se recorta con Hamming, Hann, Blackman o Kaiser para tener N+1 coeficientes.",
+            "Hamming es el punto de partida. Blackman baja más los lóbulos laterales pero pide más orden. Kaiser ajusta con un parámetro β. Más orden = más retardo y más CPU.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Si el instante del flanco importa: FIR. Si solo quieres tumbar 60 Hz y el pulso no cuenta: mira el módulo IIR.",
       vida:
-        "Si el técnico dice que el encoder falla solo cuando filtras, sospecha fase: prueba FIR frente a IIR en el mismo registro y compara el ancho del flanco en el osciloscopio.",
-      vidaConsejo: "Más orden FIR = más retardo y más CPU; no subas el orden si no lo justifica el espectro.",
+        "Si el encoder “falla solo cuando filtras”, compara FIR e IIR en el mismo registro y mira el ancho del flanco, no solo el espectro.",
+      vidaConsejo: "No subas el orden FIR si el espectro ya cumple; cada coeficiente extra es retardo.",
       labGuia:
-        "Tren de pulsos como el del encoder en esa línea. FIR Hamming: el flanco debe seguir siendo flanco, como el golpe que oíste en planta.",
+        "Escenario Pulsos. Familia FIR, ventana Hamming. El pulso debe seguir con flanco claro. Luego prueba IIR en el mismo registro y verás el flanco más suave.",
       labEscenario: "pulsos",
       quiz: [
         { p: "FIR significa…", ok: 0, ops: ["Respuesta finita al impulso", "Filtro infinito recursivo", "Frecuencia instantánea real"] },
@@ -161,39 +166,41 @@
       n: "04",
       titulo: "IIR: Butterworth, Chebyshev, notch",
       foto: "tablero",
-      gancho: "Poco orden, corte agudo: el IIR realimenta y aprovecha los polos.",
-      ritmoModulo: "El IIR es compacto y fuerte; la fase puede sufrir, y eso hay que decirlo.",
+      gancho: "Pocos coeficientes y corte fuerte: el IIR usa la salida anterior (realimentación).",
+      ritmoModulo: "El IIR limpia bien un tono; no lo uses primero si el encoder tiene que conservar el flanco.",
       intro:
-        "Los filtros IIR usan muestras pasadas de la salida (realimentación). Con pocos coeficientes logran un corte fuerte, ideal para quitar un tono de red o limitar banda cuando la forma exacta del pulso es menos crítica.",
+        "Un IIR (respuesta infinita al impulso) combina muestras de entrada y de salida pasadas. Con pocos coeficientes corta más seco que un FIR corto. Sirve para quitar 60 Hz o limitar banda cuando la forma exacta del pulso no es lo que se cobra.",
+      ejemplo:
+        "Vibración del motor 1800 rpm: quieres ver 30 Hz y tumbar la raya de 60 Hz. Un notch IIR en f0 = 60 Hz (orden bajo) cabe en el micro. No uses ese mismo notch como primer filtro del encoder: la fase se tuerce y el flanco se deforma.",
       secciones: [
         {
-          titulo: "Realimentación y orden",
+          titulo: "Realimentación",
           parrafos: [
-            "La ecuación incluye términos y[n−k]: la salida depende de valores anteriores de la misma salida. Eso concentra energía en pocos polos y hace filtros compactos.",
-            "Butterworth de orden 4 ya puede separar bandas con pocos recursos en un microcontrolador de planta, siempre que la fase no sea crítica.",
+            "La ecuación incluye y[n−k]: la salida de ahora depende de salidas anteriores. Eso da polos y permite filtros compactos.",
+            "Un Butterworth de orden 4 ya separa bandas en un micro de planta, si aceptas que la fase no sea lineal.",
           ],
         },
         {
           titulo: "Butterworth y Chebyshev I",
           parrafos: [
-            "Butterworth mantiene la banda de paso plana y cae aproximadamente a −3 dB en la frecuencia de corte fc. Es el punto de partida cuando no quieres distorsionar amplitudes en la banda útil.",
-            "Chebyshev tipo I permite un pequeño rizado en la banda de paso a cambio de una transición más steep (corte más rápido con el mismo orden). Útil si la banda útil es estrecha y el tono molesto está muy cerca.",
+            "Butterworth: banda de paso plana; en la frecuencia de corte fc vale unos −3 dB. Empieza por aquí si no quieres rizado de amplitud en la banda útil.",
+            "Chebyshev I: permite un rizado pequeño en la banda de paso a cambio de un corte más seco con el mismo orden. Útil si el tono molesto está muy cerca de lo que quieres conservar.",
           ],
         },
         {
           titulo: "Notch y estabilidad",
           parrafos: [
-            "El notch (rechazo de banda) clava un hueco en una frecuencia f0 concreta, típico para 60 Hz en vibración.",
-            "Estabilidad BIBO: todos los polos deben quedar dentro del círculo unitario |z|<1 en el plano Z. El laboratorio calcula polos y te avisa si el diseño sería inestable en implementación.",
+            "Notch: un hueco en una frecuencia f0 (aquí, 60 Hz). No es un pasabajos: deja pasar por debajo y por encima, recorta solo esa raya.",
+            "Estable si todos los polos están dentro del círculo |z| < 1. El laboratorio dibuja polos y avisa si el diseño se sale.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Notch en 60 Hz para ver el 1×. FIR si el flanco del encoder no puede redondearse.",
       vida:
-        "En tablero, quitar 60 Hz con un notch de dos polos suele bastar para ver de nuevo el pico de 1x en el espectro del motor. No hace falta un FIR enorme si la fase del pulso no es el problema del momento.",
-      vidaConsejo: "Revisa en el plano Z después de cambiar Q o orden: un notch muy agresivo puede acercarse al borde de estabilidad.",
+        "En tablero, un notch de pocos polos suele devolver el pico de 30 Hz. No hace falta un FIR de 80 coeficientes para esa raya.",
+      vidaConsejo: "Si subes mucho Q, mira el plano Z: el polo se acerca al borde y el filtro puede cantar o inestabilizarse.",
       labGuia:
-        "El zumbido de la nave, ya muestreado. Notch en 60 Hz y mira polos. Si el caso de hoy fueran pulsos, este no sería el primer filtro.",
+        "Escenario tono o vibración. Familia notch, f0 = 60 Hz. Mira Bode (hueco en 60 Hz) y polos. Luego abre Pulsos con el mismo IIR y compara el flanco.",
       labEscenario: "tono",
       quiz: [
         { p: "Butterworth en fc vale…", ok: 1, ops: ["0 dB", "−3 dB", "−40 dB"] },
@@ -206,39 +213,41 @@
       n: "05",
       titulo: "Vibración de motor",
       foto: "motor",
-      gancho: "1× es el giro; 2× suele hablar de desalineación; el rodamiento aparece más arriba.",
+      gancho: "1× es una vez por revolución; 2× suele ser desalineación; 60 Hz de red no es el eje.",
       ritmoModulo: "Anota rpm, punto de medida y fs en la misma hoja que la gráfica.",
       intro:
-        "El diagnóstico por vibración traduce rpm en hertz (divide entre 60) y busca picos en el espectro. Pero en planta el 60 Hz de la red y el ruido del variador compiten con esos picos: primero limpias, luego interpretas.",
+        "El diagnóstico traduce rpm a hertz (divide entre 60) y busca picos. En planta la red a 60 Hz y el variador compiten con esos picos. Primero acondicionas; después interpretas.",
+      ejemplo:
+        "1800 rpm ÷ 60 = 30 Hz. Eso es 1× (una vez por vuelta). 2× = 60 Hz mecánico (desalineación o acoplamiento). La red eléctrica también está en 60 Hz. Por eso 60 Hz en el espectro puede ser eje o red: el notch quita la raya eléctrica; si el pico mecánico de 2× existe, no desaparece igual que la interferencia. Compara el mismo registro, misma fs, antes y después.",
       secciones: [
         {
-          titulo: "De rpm a frecuencia",
+          titulo: "De rpm a hertz",
           parrafos: [
-            "Un motor a 1800 rpm gira a 30 Hz. Ese es el pico 1× (una vez por revolución). Un desbalanceo fuerte suele verse ahí; desalineación o problemas de acoplamiento a menudo suben el 2×.",
-            "Rodamientos y engranajes agregan familias de frecuencias más altas. No siempre son tonos puros: a veces modulan una resonancia y hay que mirar envolventes (módulo 07).",
+            "Frecuencia de giro (Hz) = rpm / 60. 1800 rpm → 30 Hz = 1×. Desbalanceo suele verse en 1×. Desalineación o acoplamiento a menudo suben 2× (60 Hz mecánico).",
+            "Rodamientos y engranajes aparecen más arriba, a veces como golpes que modulan otra banda (módulo 07, envolvente), no como una sola raya limpia.",
           ],
         },
         {
-          titulo: "Red versus eje",
+          titulo: "Red frente a eje",
           parrafos: [
-            "Si el espectro está dominado por 60 Hz, el pico de 30 Hz puede quedar oculto en escala lineal. Un notch en 60 Hz no magic el motor, solo quita la interferencia eléctrica para ver la mecánica.",
-            "Compara siempre antes y después en el mismo registro y la misma fs. Lo defendible es la diferencia medible, no un captura bonita.",
+            "Si 60 Hz eléctrico es más alto que 30 Hz, en escala lineal el 1× parece no estar. El notch no “arregla el motor”: quita la interferencia para que el pico de giro se lea.",
+            "Siempre el mismo archivo, la misma fs, antes y después. Lo que se defiende es la diferencia medida, no una captura suelta.",
           ],
         },
         {
-          titulo: "Orden mental del técnico",
+          titulo: "Orden de trabajo",
           parrafos: [
-            "Confirma rpm y sensor. Revisa espectro crudo. Aplica el filtro que el caso pide (muchas veces notch + pasabajos). Vuelve a medir picos 1×, 2× y banda de rodamiento.",
-            "Guarda memoria de cálculo (coeficientes, fs, versión del motor) si el resultado alimenta un reporte o una decisión de parada.",
+            "1) rpm y punto de medida. 2) Espectro crudo. 3) Filtro del caso (a menudo notch 60 Hz). 4) Otra vez 1×, 2× y banda de rodamiento.",
+            "Si el resultado va a un reporte, guarda coeficientes, fs y versión del motor (memoria de cálculo).",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "30 Hz = giro. 60 Hz puede ser red o 2×: el filtro y el antes/después distinguen.",
       vida:
-        "En ronda de planta nadie pide un nombre de filtro por moda: piden si el pico creció respecto al mes pasado y si es mecánico o eléctrico. El espectro antes y después del acondicionamiento responde eso.",
-      vidaConsejo: "Anota rpm, punto de medida y fs en la misma hoja que la gráfica; sin contexto el pico no se defiende.",
+        "En ronda preguntan si el pico creció respecto al mes pasado y si es mecánico o eléctrico. El espectro antes y después responde eso, no el nombre de la familia del filtro.",
+      vidaConsejo: "Sin rpm, punto y fs en la hoja, el pico no se defiende.",
       labGuia:
-        "Mismo motor de 1800 rpm: 30 Hz tapado por 60 Hz. Notch y busca el 1×. Anota rpm como en ronda de planta.",
+        "Escenario vibración, fs = 2000 Hz. Localiza 30 Hz y 60 Hz. Notch en 60 Hz. El 1× debe verse mejor; anota 1800 rpm como si fuera ronda.",
       labEscenario: "vibracion",
       quiz: [
         { p: "1800 rpm equivalen a…", ok: 0, ops: ["30 Hz", "1800 Hz", "60 Hz"] },
@@ -251,39 +260,41 @@
       n: "06",
       titulo: "Pulsos y variador",
       foto: "hmi",
-      gancho: "El encoder habla a golpes; el variador puede ensuciar la línea al arrancar.",
-      ritmoModulo: "Si la pantalla miente y el PLC no, mira el cable del encoder.",
+      gancho: "El encoder es un tren de pulsos; al arrancar el variador esa línea se ensucia.",
+      ritmoModulo: "Si el HMI se ve bien y el PLC pierde cuentas, mira el cable del encoder, no la pantalla.",
       intro:
-        "Un encoder entrega pulsos digitales o trenes con flancos rápidos. Su espectro es ancho: no es un solo tono. Filtrar mal significa perder flancos (cuentas tarde) o dejar ruido (cuentas de más).",
+        "El encoder no es un tono de 30 Hz. Es un tren de subidas y bajadas. El espectro de un pulso es ancho. Filtrar mal = flancos redondeados (cuentas tarde) o ruido que parece pulso (cuentas de más).",
+      ejemplo:
+        "Misma planta: motor 1800 rpm + encoder. El HMI muestra movimiento normal. El programa de velocidad salta al arrancar el VFD. En el laboratorio: escenario Pulsos. Compara FIR (flanco nítido, un poco más tarde) e IIR (flanco más suave). El oficio es no perder el conteo.",
       secciones: [
         {
-          titulo: "Por qué el espectro es ancho",
+          titulo: "El pulso no es una senoide",
           parrafos: [
-            "Un pulso rectangular contiene muchas frecuencias. En tiempo lo importante es la anchura y la inclinación del flanco.",
-            "El PLC cuenta transiciones. Si el filtro redondea el flanco, la transición se detecta en otro instante y la velocidad calculada salta.",
+            "Un pulso rectangular tiene muchas frecuencias. En tiempo lo que importa es si el flanco sigue siendo una transición clara.",
+            "El PLC cuenta transiciones. Si el filtro las redondea, detecta el flanco en otro instante y la velocidad calculada salta.",
           ],
         },
         {
-          titulo: "FIR frente a IIR en conteo",
+          titulo: "FIR o IIR para contar",
           parrafos: [
-            "Si el instante del flanco es sagrado (posición, velocidad fina), prima un FIR de fase lineal: retrasa el tren pero no lo deforma.",
-            "Si solo necesitas saber si hay actividad y tienes poca CPU, un IIR bien diseñado puede valer, aceptando distorsión de fase en las altas frecuencias.",
+            "Posición o velocidad fina: FIR de fase lineal. Retrasa el tren; no lo deforma.",
+            "Solo “¿hay pulsos?” y poca CPU: un IIR puede servir, aceptando distorsión de fase en altas frecuencias.",
           ],
         },
         {
-          titulo: "Arranque del VFD",
+          titulo: "Arranque del variador",
           parrafos: [
-            "Al energizar el variador, corrientes de conmutación se acoplan por masa y cableado paralelo. El encoder parece fallar mientras el HMI sigue bien.",
-            "Solución de oficio: separación, blindaje, filtros en entrada del PLC y revisar dónde se referencia la masa del sensor.",
+            "Al energizar el VFD, la conmutación se acopla por masa y por cables paralelos. El encoder “falla” unos segundos; el HMI sigue tranquilo.",
+            "Oficio: separar cables, blindar, filtrar a la entrada del PLC y revisar la masa del sensor. Graba el arranque y compáralo con marcha estable.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Flanco sagrado → FIR. Arranque sucio → también mira cableado, no solo el filtro.",
       vida:
-        "El operador ve la máquina moverse bien; el programa de velocidad muestra valores locos. Casi siempre la vista debe ir al cable del encoder y al espectro de la línea, no a la animación de la pantalla.",
-      vidaConsejo: "Graba un tramo de pocos segundos al arranque y compáralo con marcha estable: el defecto suele estar en el transitorio.",
+        "La máquina se mueve bien y la velocidad en el programa no. Primero cable del encoder y espectro de esa línea.",
+      vidaConsejo: "Un tramo de pocos segundos al arranque suele mostrar el defecto; en marcha estable ya se limpió.",
       labGuia:
-        "El HMI «se veía bien»; este es el tren sucio. FIR vs IIR: no dejes que el flanco se acueste.",
+        "Escenario Pulsos. FIR Hamming y luego IIR. Mira el flanco en tiempo, no solo el espectro. El pulso no debe acostarse si vas a contar.",
       labEscenario: "pulsos",
       quiz: [
         { p: "Un pulso, en frecuencia…", ok: 2, ops: ["Es un solo tono", "No tiene espectro", "Ocupa una banda ancha"] },
@@ -296,39 +307,34 @@
       n: "07",
       titulo: "Modulación y envolvente",
       foto: "engranajes",
-      gancho: "AM, FM y FSK comparten la idea: una portadora y un mensaje que la modifica.",
-      ritmoModulo: "La envolvente es lenta sobre una portadora más rápida; piensa así y no te pierdes.",
+      gancho: "Un golpe de rodamiento no es una raya fija: monta un ritmo lento sobre un ruido más agudo.",
+      ritmoModulo: "Envolvente = ritmo lento. Portadora = lo que vibra más rápido. Primero el caso de planta; AM es el dibujo del mismo mecanismo.",
       intro:
-        "En comunicaciones se modula para transmitir. En vibración, un rodamiento defectuoso puede modular una resonancia alta: el golpe no es un tono fijo, aparece como envolvente lenta sobre una frecuencia más alta.",
+        "En radio, AM sirve para transmitir un mensaje. En vibración el “mensaje” puede ser el golpe periódico de un rodamiento y la “portadora” una resonancia alta. El golpe no aparece como 30 Hz limpio: aparece como una amplitud que sube y baja sobre una banda más aguda.",
+      ejemplo:
+        "Motor 1800 rpm (30 Hz de giro) con un rodamiento picado. El espectro crudo está lleno. Recortas una banda alta, rectificas (valor absoluto) y pasas un pasabajos: sale un ritmo lento (la envolvente) a la frecuencia de paso de bola o de jaula. Eso no sustituye el notch de 60 Hz: si la red tapa todo, primero quita la red.",
       secciones: [
         {
-          titulo: "AM y la envolvente",
+          titulo: "Cómo se saca la envolvente",
           parrafos: [
-            "En AM la amplitud de la portadora sigue al mensaje. Si el índice de modulación no es exagerado, la envolvente recupera el mensaje rectificando y pasando un pasabajos.",
-            "En el laboratorio de modulación ves mensaje, portadora modulada y envolvente recuperada para entender el mecanismo antes de verlo en vibración.",
+            "1) Filtra la banda donde esperas el golpeteo (alta, no el 1×). 2) Rectifica (valor absoluto). 3) Pasabajos: queda la variación lenta de amplitud.",
+            "En AM de comunicaciones es lo mismo: la amplitud de la portadora sigue al mensaje. El menú Modulación dibuja mensaje, portadora y envolvente para ver el mecanismo sin el ruido de planta.",
           ],
         },
         {
-          titulo: "FM y diagnóstico",
+          titulo: "Qué no es este módulo",
           parrafos: [
-            "En FM la frecuencia instantánea se desplaza. En analizadores de vibración avanzados hay conceptos afines; aquí lo importante es reconocer que un pulso periódico puede modular otra banda.",
-            "Demodular envolvente en vibración (rectificar la banda de interés y filtrar pasabajos) resalta golpes de rodamiento que en el registro crudo se pierden entre picos.",
-          ],
-        },
-        {
-          titulo: "FSK y PSK (visión)",
-          parrafos: [
-            "FSK cambia la frecuencia según el bit; PSK cambia la fase. Son la base de enlaces digitales industriales, no del ajuste de un notch.",
-            "Este módulo las dibuja para cerrar el mapa mental de modulación que aparece en cursos de DSP y señales.",
+            "No es un curso de radio. FM (cambia la frecuencia) y FSK/PSK (bits en frecuencia o fase) están para no confundirlos con el notch ni con el 1× del motor.",
+            "Si tu caso de hoy es solo 60 Hz tapando 30 Hz, vuelve al módulo de vibración. La envolvente es el siguiente paso, cuando el defecto es un golpe, no un tono de red.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Golpe periódico en banda alta → rectificar y pasabajos. Tono de red → notch. No mezclar los dos oficios.",
       vida:
-        "Cuando el técnico experimentado habla de ver la envolvente, no está siendo poético: está aplicando rectificación y pasabajos sobre una banda donde espera golpes repetidos del rodamiento.",
-      vidaConsejo: "La envolvente complementa el espectro; no reemplaza el notch de 60 Hz si la red sigue dominando.",
+        "“Ver la envolvente” en planta es esa cadena (banda + rectificar + pasabajos), no una metáfora.",
+      vidaConsejo: "Si 60 Hz sigue dominando, la envolvente no milagra: primero el notch.",
       labGuia:
-        "El golpeteo que oíste en la nave, ahora como AM: rectifica y pasabajos. También está en el menú Modulación.",
+        "Abre Modulación y mira mensaje / portadora / envolvente. Después, en laboratorio, escenario vibración: quita 60 Hz y no esperes que el 1× sea el golpe del rodamiento.",
       labEscenario: "vibracion",
       quiz: [
         { p: "En AM, el mensaje viaja en…", ok: 0, ops: ["La envolvente", "Solo la fase", "El orden del FIR"] },
@@ -341,39 +347,41 @@
       n: "08",
       titulo: "Elegir el filtro con regla",
       foto: "taller",
-      gancho: "El catálogo es grande; lo profesional es la regla que justifica la elección.",
-      ritmoModulo: "El selector ordena el catálogo; la defensa la haces tú con números.",
+      gancho: "El catálogo es grande; lo que se defiende es la regla y los números, no el nombre de moda.",
+      ritmoModulo: "El selector aplica reglas fijas. Tú pones fs, rpm y si el flanco importa.",
       intro:
-        "En libros hay decenas de familias. En planta entras con datos: fs, banda útil, frecuencia del problema, si la fase importa, orden máximo, latencia y CPU. El selector de esta app aplica reglas fijas y muestra qué opciones se descartan y por qué.",
+        "En el libro hay decenas de familias. En planta entras con datos: fs, qué banda te importa, qué frecuencia molesta, si la fase del pulso cuenta, cuánto orden aguanta el micro. El selector de esta app usa esas reglas y dice qué descarta y por qué.",
+      ejemplo:
+        "Caso A — vibración 1800 rpm, fs = 2000 Hz, problema en 60 Hz, fase no crítica → notch IIR. Caso B — encoder, mismos 2000 Hz, el flanco no puede deformarse → FIR, y se descartan IIR/notch por fase. Abre Elegir filtro, prueba A y B, y lee la lista de descartes.",
       secciones: [
         {
-          titulo: "Qué datos debes tener",
+          titulo: "Datos que tienes que declarar",
           parrafos: [
-            "Frecuencia de muestreo fs (del instrumento o del CSV). Banda donde está tu información útil. Frecuencia dominante del problema (60 Hz, armónicos de VFD, etc.).",
-            "Si el flanco del pulso no puede deformarse, marca fase lineal obligatoria. Define orden o latencia máxima si el PLC o el lazo tienen límite.",
+            "fs (instrumento o CSV). Banda útil (p. ej. vibración por debajo de 500 Hz). Frecuencia del problema (60 Hz, peine del VFD…). Si el flanco es sagrado, marca fase lineal.",
+            "Orden o latencia máxima si el PLC o el lazo tienen techo de CPU o de retardo.",
           ],
         },
         {
-          titulo: "Salida auditable",
+          titulo: "Qué sale (y se puede repetir)",
           parrafos: [
-            "La recomendación viene con lista de reglas activadas y familias descartadas con motivo corto. Eso es lo que puedes pegar en un informe de estudio o mostrar en una demo.",
-            "La memoria de cálculo guarda coeficientes, ecuación en diferencias, SNR estimado y versión del motor para repetir el mismo número meses después.",
+            "Recomendación + reglas usadas + familias descartadas con motivo corto. Eso es lo que pegas en un informe de estudio.",
+            "La memoria de cálculo guarda coeficientes, ecuación, SNR estimado y versión del motor para repetir el número más adelante.",
           ],
         },
         {
-          titulo: "Qué no hace el selector",
+          titulo: "Qué no hace",
           parrafos: [
-            "No sustituye la norma del fabricante del equipo ni el criterio del ingeniero responsable. No inventa fs ni unidades de tu CSV.",
-            "No incluye todas las familias del mercado (por ejemplo elípticos o Parks-McClellan en esta versión): evita prometer un diseño que no está implementado de forma defendible.",
+            "No sustituye la norma del fabricante ni al responsable en planta. No inventa fs ni las unidades de tu CSV.",
+            "No incluye todas las familias (p. ej. elípticos o Parks-McClellan en esta versión). No promete un diseño que el motor no calcula.",
           ],
         },
       ],
-      cierre: "En resumen, lleva esta imagen mental al laboratorio cuando pulses Calcular.",
+      cierre: "Declara el caso → lee descarte → lleva el filtro al laboratorio y mira SNR antes/después.",
       vida:
-        "En posgrado o en reunión de planta, la pregunta incómoda es siempre: por qué este y no el otro. Si la respuesta es intuición, no defiendes la parada ni el cobro del servicio.",
-      vidaConsejo: "Usa el selector, lleva el resultado al laboratorio, mide SNR antes/después y archiva el JSON de memoria.",
+        "La pregunta es: por qué este y no el otro. Si la respuesta es “me gusta”, no defiendes una parada.",
+      vidaConsejo: "Selector → laboratorio → SNR antes/después → JSON de memoria.",
       labGuia:
-        "Ya oíste la planta. Ahora aplica reglas: red sin fase lineal vs pulsos con fase lineal. Compara descartes y llévalo al laboratorio.",
+        "En Elegir filtro: primero red 60 Hz sin exigir fase lineal; después pulsos exigiendo fase lineal. Compara qué se descarta. Abre el laboratorio con esa familia.",
       labEscenario: "vibracion",
       quiz: [
         { p: "El selector de esta app…", ok: 1, ops: ["Pide el filtro a una IA", "Aplica reglas deterministas", "Copia un catálogo comercial"] },

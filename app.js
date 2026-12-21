@@ -340,7 +340,7 @@
         </div>
         <div class="hero-foto-wrap">
           ${foto("hero", "hero-foto")}
-          <p class="hero-leyenda"><strong>La línea no perdona un flanco sucio.</strong> Cada módulo empieza en la fábrica (video y sonido de planta) y recién después pasa al instrumento.</p>
+          <p class="hero-leyenda"><strong>Caso que se repite:</strong> motor 1800&nbsp;rpm (30&nbsp;Hz), red 60&nbsp;Hz, muestreo 2000&nbsp;Hz. Cada módulo usa esos números; el video es contexto de planta.</p>
         </div>
       </section>
       <div class="avance">
@@ -355,7 +355,7 @@
         <a class="tarjeta" href="#m/iir">${foto("chip")}<div class="cuerpo"><strong>El filtro en el chip</strong><span class="muted">FIR, IIR, polos y la ecuación que sí se puede defender.</span></div></a>
       </div>
       <h2>Ocho módulos</h2>
-      <p class="muted">En cada módulo: ver y oír la nave, leer el oficio, y recién entonces el registro DSP. Oppenheim queda de referencia; el foco es el instrumentista en planta.</p>
+      <p class="muted">En cada uno: un ejemplo con números, texto corto, video de planta y el mismo caso en el laboratorio.</p>
       <div class="acciones">
         <a class="btn" href="#m/sensor">Empezar por el muestreo</a>
         <a class="btn linea" href="#csv">Cargar un CSV</a>
@@ -368,7 +368,7 @@
     setNav("modulos");
     vista.innerHTML = `
       <h1>Módulos</h1>
-      <p class="lead">Los ocho módulos empiezan en fábrica: video de máquina en marcha y sonido de nave. Después ves lo que mediría el instrumento. El laboratorio no sustituye la planta; la traduce.</p>
+      <p class="lead">Un caso recorre los ocho módulos: motor 1800 rpm (30 Hz), interferencia de red 60 Hz, fs = 2000 Hz. El laboratorio usa ese mismo registro sintético.</p>
       <div class="rejilla">
         ${MODULOS.map(
           (m) => `
@@ -399,7 +399,7 @@
       : (m.teoria || []).map((t) => `<p class="cuerpo">${t}</p>`).join("");
     const escena = planta
       ? `<section class="escena-planta">
-        <p class="kicker">En la fábrica, ahora</p>
+        <p class="kicker">Contexto de planta</p>
         <h2>${planta.titulo}</h2>
         <figure class="planta-media">
           <video id="vid-planta" playsinline loop muted poster="${planta.poster}" src="${planta.video}"></video>
@@ -419,12 +419,13 @@
       <h1>${m.titulo}</h1>
       <p class="lead">${m.gancho}</p>
       ${m.intro ? `<p class="mod-intro">${m.intro}</p>` : ""}
-      ${m.ritmoModulo ? `<p class="ritmo">${m.ritmoModulo}</p>` : `<p class="ritmo">Lee con calma; primero la fábrica, después el instrumento.</p>`}
+      ${m.ejemplo ? `<aside class="ejemplo-caso"><p class="kicker">Ejemplo de este módulo</p><p class="cuerpo">${m.ejemplo}</p></aside>` : ""}
+      ${m.ritmoModulo ? `<p class="ritmo">${m.ritmoModulo}</p>` : ""}
       ${escena}
       <div class="bloque lectura">${cuerpo}${m.cierre ? `<p class="cuerpo cierre">${m.cierre}</p>` : ""}</div>
       <div class="bloque">
         <h2>Lo que vería el instrumento</h2>
-        <p class="cuerpo">${m.labGuia || "Esto ya no es la nave: es el registro que guarda el analizador o el PLC. Compáralo con lo que oíste arriba."}</p>
+        <p class="cuerpo">${m.labGuia || "Registro del instrumento (misma fs). Compáralo con el ejemplo de arriba."}</p>
         <div class="acciones">
           <button type="button" class="btn" id="abrir-lab-mod">Abrir laboratorio de este caso</button>
           <button type="button" class="btn linea" id="oir-caso">Oír el registro (DSP)</button>
