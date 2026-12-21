@@ -340,34 +340,45 @@
       n: "07",
       titulo: "Modulación y envolvente",
       foto: "engranajes",
-      gancho: "Un golpe de rodamiento no es una raya fija: monta un ritmo lento sobre un ruido más agudo.",
-      ritmoModulo: "Envolvente = ritmo lento. Portadora = lo que vibra más rápido. Primero el caso de planta; AM es el dibujo del mismo mecanismo.",
+      gancho:
+        "Un defecto incipiente en un rodamiento rara vez aparece como una raya limpia de baja frecuencia: suelen ser impactos periódicos que modulan una resonancia de alta frecuencia.",
       intro:
-        "En radio, AM sirve para transmitir un mensaje. En vibración el «mensaje» puede ser el golpe periódico de un rodamiento y la «portadora» una resonancia alta. El golpe no aparece como 30 Hz limpio: aparece como una amplitud que sube y baja sobre una banda más aguda.",
-      ejemplo:
-        "Motor 1800 rpm (30 Hz de giro) con un rodamiento picado. El espectro crudo está lleno. Recortas una banda alta, rectificas (valor absoluto) y pasas un pasabajos: sale un ritmo lento (la envolvente) a la frecuencia de paso de bola o de jaula. Eso no sustituye el notch de 60 Hz: si la red tapa todo, primero quita la red.",
+        "En comunicaciones, la modulación en amplitud (AM) utiliza una señal lenta (mensaje) para variar la amplitud de una portadora rápida. En diagnóstico mecánico ocurre un mecanismo análogo: los golpes repetitivos de una pista o elemento rodante picado excitan una banda de resonancia aguda cuya amplitud sube y baja al ritmo del fallo. El análisis de envolvente busca extraer ese ritmo lento sin confundirlo con tonos estacionarios como la red de 60 Hz.",
       secciones: [
         {
-          titulo: "Cómo se saca la envolvente",
+          titulo: "Caso de referencia de este módulo",
           parrafos: [
-            "1) Filtra la banda donde esperas el golpeteo (alta, no el 1×). 2) Rectifica (valor absoluto). 3) Pasabajos: queda la variación lenta de amplitud.",
-            "En AM de comunicaciones es lo mismo: la amplitud de la portadora sigue al mensaje. El menú Modulación dibuja mensaje, portadora y envolvente para ver el mecanismo sin el ruido de planta.",
+            "En un motor de 1800 rpm (30 Hz de giro) con daño localizado en un rodamiento, el espectro crudo suele estar poblado de energía de banda ancha y componentes eléctricas. Cuando una raya fuerte en 60 Hz domina la señal, primero debe tratarse la interferencia de red; el análisis de envolvente es una etapa distinta pensada para aislar impactos periódicos sobre una banda alta de resonancia, no un sustituto del notch.",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el análisis técnico corresponde a este mecanismo físico.",
+        },
+      ],
+      seccionesPostPlanta: [
+        {
+          titulo: "Cadena clásica de extracción de envolvente",
+          parrafos: [
+            "El procedimiento estándar consta de tres pasos seguidos de un ajuste básico antes del espectro: 1) aplicar un filtro pasabandas en la zona de alta frecuencia donde resuenan los impactos (dejando fuera 1× y componentes bajas); 2) demodular rectificando la señal (valor absoluto) o, como alternativa clásica de procesamiento digital, mediante la magnitud de la señal analítica obtenida con la transformada de Hilbert; y 3) aplicar un filtro pasabajos para conservar únicamente la variación lenta de amplitud. Como la rectificación introduce un nivel medio positivo (componente DC), conviene restar la media antes de calcular la FFT de la envolvente para evitar que ese pico oculte frecuencias de fallo cercanas a cero.",
           ],
         },
         {
-          titulo: "Qué no es este módulo",
+          titulo: "Diferencia frente a FM, FSK y PSK",
           parrafos: [
-            "No es un curso de radio. FM (cambia la frecuencia) y FSK/PSK (bits en frecuencia o fase) están para no confundirlos con el notch ni con el 1× del motor.",
-            "Si tu caso de hoy es solo 60 Hz tapando 30 Hz, vuelve al módulo de vibración. La envolvente es el siguiente paso, cuando el defecto es un golpe, no un tono de red.",
+            "Este módulo no aborda diseño de radioenlaces, pero conviene distinguir tres términos frecuentes en bibliografía de señales: en AM la información viaja en la amplitud (envolvente); en FM varía la frecuencia instantánea de la portadora; y en esquemas digitales como FSK o PSK los bits se codifican cambiando la frecuencia o la fase, respectivamente. Ninguna de esas modulaciones de transmisión sustituye el análisis de vibraciones ni el notch de red.",
+          ],
+        },
+        {
+          titulo: "Alcance de simulación en esta versión (1.0.0)",
+          parrafos: [
+            "En esta aplicación puedes consultar la vista Modulación (AM, FM, FSK y PSK) entrando desde Inicio mediante el botón «Ver modulación» (#mod); no aparece como pestaña en la barra superior. El motor DSP-ACOND 1.0.0 no incluye todavía un escenario sintético de impactos de rodamiento ni la cadena completa de demodulación de envolvente en el laboratorio. Al pulsar el botón de abajo se abre el escenario vibracion (30 Hz + 60 Hz), útil para repasar el paso previo de suprimir la interferencia de red antes de pasar a análisis avanzados.",
           ],
         },
       ],
-      cierre: "Golpe periódico en banda alta → rectificar y pasabajos. Tono de red → notch. No mezclar los dos oficios.",
-      vida:
-        "«Ver la envolvente» en planta es esa cadena (banda + rectificar + pasabajos), no una metáfora.",
-      vidaConsejo: "Si 60 Hz sigue dominando, la envolvente no milagra: primero el notch.",
+      cierre:
+        "Impacto periódico en banda alta → pasabandas + envolvente (rectificación o Hilbert) + pasabajos y resta de media. Tono estacionario de red → notch.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "Abre Modulación y mira mensaje / portadora / envolvente. Después, en laboratorio, escenario vibración: quita 60 Hz y no esperes que el 1× sea el golpe del rodamiento.",
+        "Consulta primero la vista Modulación (#mod) desde Inicio para observar el comportamiento de AM frente a FM, FSK y PSK. Después, el botón de abajo abre el escenario vibracion (30 Hz + 60 Hz) como recordatorio del acondicionamiento previo frente a la red; ten presente que el motor 1.0.0 no simula todavía impactos de rodamiento ni el cálculo de envolvente en el laboratorio.",
       labEscenario: "vibracion",
       quiz: [
         { p: "En AM, el mensaje viaja en…", ok: 0, ops: ["La envolvente", "Solo la fase", "El orden del FIR"] },
@@ -380,41 +391,45 @@
       n: "08",
       titulo: "Elegir el filtro con regla",
       foto: "taller",
-      gancho: "El catálogo es grande; lo que se defiende es la regla y los números, no el nombre de moda.",
-      ritmoModulo: "El selector aplica reglas fijas. Tú pones fs, rpm y si el flanco importa.",
+      gancho:
+        "Un catálogo ofrece decenas de familias de filtros; en ingeniería se defiende la regla aplicada, los parámetros declarados y la memoria reproducible, no una preferencia personal.",
       intro:
-        "En el libro hay decenas de familias. En planta entras con datos: fs, qué banda te importa, qué frecuencia molesta, si la fase del pulso cuenta, cuánto orden aguanta el micro. El selector de esta app usa esas reglas y dice qué descarta y por qué.",
-      ejemplo:
-        "Caso A — vibración 1800 rpm, fs = 2000 Hz, problema en 60 Hz, fase no crítica → notch IIR. Caso B — encoder, mismos 2000 Hz, el flanco no puede deformarse → FIR, y se descartan IIR/notch por fase. Abre Elegir filtro, prueba A y B, y lee la lista de descartes.",
+        "En textos clásicos como Discrete-Time Signal Processing se estudian múltiples arquitecturas, pero en planta la selección parte de restricciones concretas: frecuencia de muestreo (fs), banda útil, frecuencia de interferencia, exigencia de fase lineal y límite de orden o latencia. El selector de esta aplicación traduce esas entradas mediante reglas deterministas explícitas —sin IA generativa— e indica qué familias se descartan y por qué.",
       secciones: [
         {
-          titulo: "Datos que tienes que declarar",
+          titulo: "Caso de referencia de este módulo",
           parrafos: [
-            "fs (instrumento o CSV). Banda útil (p. ej. vibración por debajo de 500 Hz). Frecuencia del problema (60 Hz, peine del VFD…). Si el flanco es sagrado, marca fase lineal.",
-            "Orden o latencia máxima si el PLC o el lazo tienen techo de CPU o de retardo.",
+            "Compara dos decisiones con la misma lógica determinista: en el Caso A —valores de arranque de la pestaña Elegir filtro: fs = 4000 Hz, señal útil 30 Hz, interferencia 60 Hz, escenario de red y sin fase lineal obligatoria—, las reglas recomiendan un notch IIR de orden 2 (Q = 12, latencia de referencia orden/fs = 0,50 ms, no retardo de grupo constante) y descartan filtros pasabajos largos innecesarios. En el Caso B —pulsos de encoder a fs = 2000 Hz, útil 40 Hz, interferencia 400 Hz y fase lineal obligatoria—, las reglas eligen un FIR con ventana Hamming (orden 15, fc ≈ 220 Hz, retardo de grupo exacto N/(2·fs) = 3,75 ms) y descartan las familias IIR por fase no lineal.",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el criterio técnico se ejecuta con los datos declarados en la herramienta.",
+        },
+      ],
+      seccionesPostPlanta: [
+        {
+          titulo: "Datos que conviene declarar",
+          parrafos: [
+            "Para que la selección sea auditable deben definirse la frecuencia de muestreo (fs, procedente del instrumento o del eje de tiempo de un CSV), la banda útil (por ejemplo, vibración por debajo de 500 Hz), la frecuencia de la perturbación (60 Hz, armónicos de VFD u otra interferencia dentro de Nyquist) y si la aplicación exige fase lineal. Cuando el PLC o microcontrolador impone un techo de cómputo o latencia, esa restricción también acota el orden admisible.",
           ],
         },
         {
-          titulo: "Qué sale (y se puede repetir)",
+          titulo: "Qué entrega la aplicación y qué queda guardado",
           parrafos: [
-            "Recomendación + reglas usadas + familias descartadas con motivo corto. Eso es lo que pegas en un informe de estudio.",
-            "La memoria de cálculo guarda coeficientes, ecuación, SNR estimado y versión del motor para repetir el número más adelante.",
+            "En la pestaña Elegir filtro se obtienen la familia recomendada, las reglas aplicadas y la lista de familias descartadas con su motivo; esa pantalla no calcula los coeficientes definitivos hasta trasladar el diseño al Laboratorio. Una vez calculado allí, el archivo descargable memoria-dsp-acond.json registra fs, semilla, duración del último instante (dur), coeficientes en secciones de segundo orden (SOS), polos, ceros, criterio de estabilidad, ecuación en diferencias, métricas rms y SNR (calculado frente a la señal limpia sintética), notas metodológicas y versión del motor (1.0.0), sin reloj de pared para preservar repetibilidad byte a byte.",
           ],
         },
         {
-          titulo: "Qué no hace",
+          titulo: "Alcance y límites explícitos",
           parrafos: [
-            "No sustituye la norma del fabricante ni al responsable en planta. No inventa fs ni las unidades de tu CSV.",
-            "No incluye todas las familias (p. ej. elípticos o Parks-McClellan en esta versión). No promete un diseño que el motor no calcula.",
+            "Esta herramienta es un recurso determinista de estudio y análisis: no sustituye normas aplicables, hojas de datos del fabricante ni el criterio del responsable en planta; tampoco inventa fs ni unidades físicas de un CSV externo. Además, en la versión 1.0.0 no incluye todas las familias de la bibliografía avanzada (por ejemplo, filtros elípticos ni diseño óptimo equirrizado Parks-McClellan).",
           ],
         },
       ],
-      cierre: "Declara el caso → lee descarte → lleva el filtro al laboratorio y mira SNR antes/después.",
-      vida:
-        "La pregunta es: por qué este y no el otro. Si la respuesta es «me gusta», no defiendes una parada.",
-      vidaConsejo: "Selector → laboratorio → SNR antes/después → JSON de memoria.",
+      cierre:
+        "Declara los datos → verifica la regla y los descartes → calcula en el laboratorio → conserva el JSON con coeficientes, parámetros y versión del motor.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "En Elegir filtro: primero red 60 Hz sin exigir fase lineal; después pulsos exigiendo fase lineal. Compara qué se descarta. Abre el laboratorio con esa familia.",
+        "Abre primero Elegir filtro con sus valores de arranque (Caso A: fs = 4000 Hz, red 60 Hz, fase lineal en no) y luego cambia al escenario pulsos con fs = 2000 Hz, útil 40 Hz, interferencia 400 Hz y fase lineal en sí. Lee los descartes, lleva el diseño al Laboratorio y descarga el JSON de memoria de cálculo para verificar su repetibilidad.",
       labEscenario: "vibracion",
       quiz: [
         { p: "El selector de esta app…", ok: 1, ops: ["Pide el filtro a una IA", "Aplica reglas deterministas", "Copia un catálogo comercial"] },

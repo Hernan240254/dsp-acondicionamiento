@@ -80,12 +80,11 @@
       poster: P_LINEA,
       audio: A_NAVE,
       oir: "Oír si hay un ritmo lento encima",
-      titulo: "Golpe de rodamiento ≠ raya de 30 Hz",
-      pie: "Un picado suele modular una banda más aguda. Se recorta esa banda, se rectifica y se pasa un pasabajos (envolvente). No es el notch de 60 Hz.",
+      titulo: "Golpe de rodamiento frente a raya de 30 Hz",
+      pie:
+        "Los impactos periódicos de un rodamiento suelen modular una banda más aguda. Para revelarlos se aísla esa banda, se extrae la envolvente y se observa el ritmo lento resultante.",
       historia:
-        "Si el caso de hoy es 60 Hz tapando 30 Hz, no es este módulo. Aquí el defecto es un golpeteo periódico. El menú Modulación dibuja AM para ver el mecanismo: amplitud que sigue un mensaje lento.",
-      consejo:
-        "Primero quita 60 Hz si tapa todo. La envolvente no sustituye ese paso.",
+        "Si el síntoma actual es únicamente un pico de red de 60 Hz ocultando la fundamental de 30 Hz, el caso corresponde al módulo de vibración y no a demodulación. El análisis de envolvente cobra sentido cuando se sospecha un golpeteo repetitivo oculto dentro del ruido de alta frecuencia y se busca medir su cadencia característica (por ejemplo, frecuencia de paso de bola o de jaula).",
     },
     criterio: {
       video: V_NAVE,
@@ -93,11 +92,10 @@
       audio: A_HUM,
       oir: "Oír planta (luego declara números)",
       titulo: "Dos casos, dos reglas",
-      pie: "Caso A: 60 Hz, fase no crítica → notch. Caso B: encoder, flanco sagrado → FIR. El selector lista qué descarta.",
+      pie:
+        "Cuando la fase no es crítica y el problema es una raya fija de 60 Hz, las reglas priorizan un notch IIR compacto; cuando el flanco de un pulso exige fase lineal, las reglas seleccionan FIR y documentan cada descarte.",
       historia:
-        "Nadie paga el nombre del filtro. Pagan: ¿parar, tierra, o pulsos? Declara fs = 2000 Hz y si la fase importa. Lee los descartes. Lleva esa familia al laboratorio.",
-      consejo:
-        "Prueba A y B en Elegir filtro. Guarda la memoria de cálculo.",
+        "Frente a una revisión técnica o una parada de planta no basta decir «este filtro me funciona». La respuesta defendible exige declarar fs, banda de interés, interferencia y restricciones de fase, revisar las alternativas descartadas y pasar al laboratorio para cuantificar el resultado antes y después.",
     },
   };
 
