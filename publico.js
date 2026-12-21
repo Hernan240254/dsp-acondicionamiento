@@ -11,7 +11,7 @@
     formularioOpinion:
       "https://docs.google.com/forms/d/1E_EYdhIjm_KPtvqEeF8Lqvx90i9zbFyKYDExUIorpX8/viewform",
     /** GoatCounter: código de sitio (vacío = no se envían visitas a terceros). Ver docs/PRUEBA-EXPLORATORIA.md */
-    goatCounter: "",
+    goatCounter: "hernan-dsp-acond",
     cuentasPublicas: false,
   };
 

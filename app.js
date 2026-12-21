@@ -321,6 +321,7 @@
     setNav("");
     actualizarBarraAuth();
     document.title = "Términos · DSP · Acondicionamiento";
+    const gc = globalThis.ConfigPublicoDSP?.goatCounter;
     vista.innerHTML = `
       <h1>Términos y privacidad (versión estudio)</h1>
       <div class="bloque">
@@ -334,6 +335,11 @@
         <p>El laboratorio web es gratuito y de estudio. No sustituye formación reglada ni el criterio del responsable en planta.</p>
         <h2>Formulario de opinión</h2>
         <p>En <a href="#uso">Uso</a> puedes enviar comentarios opcionales por un formulario externo (Google). No hace falta crear cuenta en este sitio.</p>
+        ${
+          gc
+            ? `<h2>Visitas agregadas</h2><p>Usamos GoatCounter para contar visitas de forma agregada (sin identificar personas ni vender datos). Puedes bloquearlo con tu bloqueador de anuncios si lo prefieres.</p>`
+            : ""
+        }
         <p><a href="#uso">Uso del laboratorio</a></p>
       </div>`;
   }
