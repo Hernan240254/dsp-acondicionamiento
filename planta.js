@@ -14,13 +14,13 @@
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_NAVE,
-      oir: "Oír el ambiente de planta",
-      titulo: "El sensor está en la máquina",
-      pie: "El acelerómetro o el encoder van pegados al equipo. El sonido es el ambiente; el instrumento después lo convierte en números a fs = 2000 Hz.",
+      oir: "Escuchar ambiente de la nave (referencia sonora)",
+      titulo: "Dónde se mide",
+      pie: "Vista de una nave en producción: el transductor va en el equipo, no en el cuaderno del curso.",
       historia:
-        "El técnico no empieza por x[n]. Pega el sensor, confirma rpm (aquí, 1800 → 30 Hz) y que el cable llega al tablero. Recién el ADC guarda una muestra cada 0,5 ms. Si esa cadena falla, el filtro digital no recupera el caso.",
+        "En servicio, la secuencia digital es el último eslabón de una cadena física: punto de medida, cable al acondicionador, ajuste de ganancia y recién el ADC. Confirmar rpm del eje y el estado del cableado forma parte del mismo oficio que elegir fs en el instrumento.",
       consejo:
-        "El video es contexto. El cálculo está en el recuadro del ejemplo (30 Hz, 60 Hz, 2000 Hz).",
+        "El audio y el video recuerdan el entorno; las definiciones y el caso numérico están en el texto de arriba.",
     },
     ruido: {
       video: V_LINEA,

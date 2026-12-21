@@ -277,7 +277,7 @@ pre, .mono {
 
 .miga { font-size: 0.9rem; margin-bottom: 0.75rem; }
 .miga a { color: var(--marca); font-weight: 600; text-decoration: none; }
-.mod-intro { font-size: 1.05rem; line-height: 1.65; margin: 0.5rem 0 1rem; max-width: 42rem; }
+.mod-intro { font-size: 1.05rem; line-height: 1.75; margin: 0.5rem 0 1.35rem; max-width: 44rem; }
 .ejemplo-caso {
   background: #f4f1ea;
   border-left: 4px solid var(--marca);
@@ -288,7 +288,7 @@ pre, .mono {
 }
 .ejemplo-caso .kicker { margin: 0 0 0.35rem; }
 .ejemplo-caso .cuerpo { margin: 0; font-size: 0.98rem; line-height: 1.65; }
-.bloque.lectura .cuerpo, .en-planta .cuerpo { line-height: 1.78; margin: 0 0 1rem; max-width: 44rem; font-size: 1.02rem; }
+.bloque.lectura .cuerpo, .en-planta .cuerpo { line-height: 1.82; margin: 0 0 1.1rem; max-width: 44rem; font-size: 1.02rem; }
 .ritmo { font-size: 0.98rem; color: var(--tinta-dim); font-style: italic; margin: 0.25rem 0 1.5rem; max-width: 42rem; }
 .cuerpo.cierre { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--linea); color: var(--tinta-dim); }
 .mod-h3 { font-family: var(--serif); font-size: 1.2rem; margin: 1.35rem 0 0.5rem; }

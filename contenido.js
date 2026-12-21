@@ -24,42 +24,49 @@
       n: "01",
       titulo: "Del sensor al número",
       foto: "lab",
-      gancho: "El PLC no ve la curva del osciloscopio: ve una lista de números, una muestra cada 1/fs segundos.",
+      gancho:
+        "Todo filtro digital trabaja sobre una secuencia de muestras. Este módulo define qué es esa secuencia y qué condiciones debe cumplir antes de diseñar un FIR o un IIR.",
       intro:
-        "Antes de filtrar hay que saber qué entra al programa. El sensor da una tensión continua. El conversor A/D la convierte en números. El filtro digital solo opera sobre esos números. Si el muestreo está mal, el filtro no recupera lo que nunca se guardó.",
-      ejemplo:
-        "Motor a 1800 rpm (el eje da 30 vueltas por segundo → 30 Hz). Interferencia de la red a 60 Hz. El instrumento muestrea a fs = 2000 Hz (una muestra cada 0,5 ms). En este laboratorio esos tres números se repiten: 30 Hz útil, 60 Hz molesto, 2000 Hz de muestreo.",
-      ritmoModulo: "Lee el ejemplo numérico primero; el video es el contexto, no el cálculo.",
+        "En instrumentación, la señal física (vibración, tensión en un canal analógico, tren de pulsos) aparece primero como una magnitud continua en el tiempo. El conversor analógico-digital (ADC) la convierte en números discretos. A partir de ahí el programa —PLC, analizador o este laboratorio— solo puede operar sobre esa lista. Por eso el acondicionamiento no empieza en el notch de 60 Hz: empieza en la ganancia, el cableado, el anti-alias y la elección de la frecuencia de muestreo fs.",
       secciones: [
         {
-          titulo: "Qué es una muestra",
+          titulo: "Señal continua y secuencia muestreada",
           parrafos: [
-            "En el osciloscopio ves una curva continua (la tensión del acelerómetro o del encoder a lo largo del tiempo).",
-            "El conversor A/D toma el valor de esa curva cada T = 1/fs segundos. Con fs = 2000 Hz, T = 0,5 ms. La lista  x[0], x[1], x[2]…  es lo único que el filtro digital «ve».",
+            "Denotamos la señal continua del sensor como x(t). En el osciloscopio la ves como una curva; en un acelerómetro o en la salida de acondicionamiento es una tensión que varía con el tiempo.",
+            "El muestreo consiste en tomar el valor de x(t) cada intervalo T = 1/fs segundos. La secuencia x[0], x[1], x[2], … es la entrada real del procesamiento digital. Cualquier filtro posterior —FIR, IIR, notch— actúa solo sobre esos valores; no «ve» la curva entre muestras.",
+            "Un registro o un programa de control, por tanto, no almacena la forma de onda completa: almacena fs y la tabla de muestras. Si fs o el instante de toma son inadecuados, la información se pierde en origen y ningún algoritmo la reconstruye.",
           ],
         },
         {
-          titulo: "Nyquist (el tope del muestreo)",
+          titulo: "Caso de estudio (motor y red)",
           parrafos: [
-            "Con fs = 2000 Hz puedes distinguir, como máximo, frecuencias de hasta fs/2 = 1000 Hz. Esa mitad se llama frecuencia de Nyquist.",
-            "30 Hz y 60 Hz están muy por debajo de 1000 Hz: este caso está bien muestreado. Si hubiera un tono de 1200 Hz sin filtro anti-alias analógico antes del ADC, con fs = 2000 Hz se plegaría a 800 Hz (alias: |2000 − 1200| = 800). Un FIR o un IIR posteriores no lo corrigen.",
+            "A lo largo del curso usamos un mismo ejemplo numérico para enlazar módulos con el laboratorio: un motor a 1800 rpm, la componente de giro 1× a 30 Hz (1800 ÷ 60), interferencia de la red a 60 Hz y una frecuencia de muestreo fs = 2000 Hz, es decir un periodo de muestreo T = 0,5 ms.",
+            "Esas frecuencias están muy por debajo del límite de Nyquist fs/2 = 1000 Hz, de modo que 30 Hz y 60 Hz se representan sin ambigüedad si el canal analógico está bien acondicionado. El problema típico en planta no es «olvidar» el 30 Hz, sino que el 60 Hz de la red oculte o confunda la lectura del eje en el espectro; eso se trata después con filtrado, no con cambiar fs sin criterio.",
           ],
         },
         {
-          titulo: "Orden de la cadena",
+          titulo: "Límite de Nyquist y aliasing",
           parrafos: [
-            "Acondicionar no es solo el filtro digital. También: ganancia para no saturar el ADC, tierra y cableado, y un anti-alias analógico antes de muestrear.",
-            "Orden: sensor → acondicionador analógico → ADC → lista de muestras → filtro digital → diagnóstico o control.",
+            "El teorema de muestreo establece que, para recuperar sin ambigüedad componentes sinusoidales, la frecuencia de muestreo debe ser mayor que el doble de la frecuencia máxima presente en la señal continua antes del ADC. En notación habitual, las frecuencias útiles deben quedar por debajo de fs/2 (frecuencia de Nyquist).",
+            "Si energía real existe por encima de fs/2 y no se atenúa con un filtro anti-alias analógico, aparece aliasing: una componente alta se «pliega» y se observa como si fuera una frecuencia baja distinta. Por ejemplo, un tono de 1200 Hz con fs = 2000 Hz sin anti-alias se manifestaría como 800 Hz (porque |2000 − 1200| = 800). Un FIR o un IIR calculado después del ADC no corrigen ese error; solo procesan lo que ya quedó guardado.",
+            "Por eso, si en un espectro aparecen picos que no coinciden con rpm, armónicos mecánicos o red, conviene revisar fs, el filtro de entrada y el aliasing antes de ajustar coeficientes de un filtro digital.",
+          ],
+        },
+        {
+          titulo: "Cadena de acondicionamiento (orden del oficio)",
+          parrafos: [
+            "En campo, la cadena habitual es: transductor → acondicionamiento analógico (ganancia, acoplamiento, a veces filtro anti-alias) → ADC → secuencia digital → filtro digital y análisis (espectro, RMS, alarmas).",
+            "Saltarse un eslabón —por ejemplo subir ganancia hasta saturar el ADC, o muestrear sin anti-alias— limita todo lo que sigue. Los módulos siguientes suponen que fs y el muestreo son defendibles; aquí se fija ese supuesto.",
           ],
         },
       ],
       cierre:
-        "Cadena a recordar: sensor → ADC → números. Recién ahí tiene sentido hablar de FIR, IIR o notch.",
+        "Resumen: primero sensor, acondicionador analógico y ADC; después la secuencia x[n] y, solo entonces, filtros digitales y diagnóstico.",
       vida:
-        "Si en el espectro ves líneas que no cuadran con 30 Hz ni con 60 Hz, mira fs y el anti-alias antes de elegir Butterworth. El filtro digital solo limpia lo que ya quedó bien muestreado.",
-      vidaConsejo: "Si las frecuencias no tienen sentido físico, sospecha muestreo o alias primero.",
+        "Ante picos «imposibles» en el espectro, verifica muestreo y anti-alias antes de probar familias de filtros.",
+      vidaConsejo: "Si la frecuencia no cuadra con la física del equipo, sospecha alias o fs mal elegida.",
       labGuia:
-        "Registro a fs = 2000 Hz. Busca 30 Hz (eje) y 60 Hz (red). Si al bajar fs los picos se mueven de sitio, estás viendo alias, no un motor distinto.",
+        "En el laboratorio, genera un registro con fs = 2000 Hz y localiza las regiones de 30 Hz y 60 Hz en el espectro. Si reduces fs de forma arbitraria y los picos cambian de posición sin cambiar la máquina, estás observando efectos de muestreo, no un fallo nuevo del motor.",
       labEscenario: "instrumento",
       quiz: [
         { p: "Con fs = 2 kHz, ¿cuál es Nyquist?", ok: 1, ops: ["2 kHz", "1 kHz", "500 Hz"] },
