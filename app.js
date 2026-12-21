@@ -966,7 +966,7 @@
     setNav("examen");
     vista.innerHTML = `
       <h1>Examen de 12</h1>
-      <p class="lead">Una pregunta cada vez. Al final ves el recuento. No hay nota inventada: acierto o no.</p>
+      <p class="lead">Una pregunta cada vez. Al final ves el recuento: aciertos sobre 12, sin pesos. Es autoevaluación de estudio, no un examen oficial con nota; en una web estática la clave vive en el código del navegador.</p>
       <div class="bloque" id="ex"></div>
     `;
     let i = 0;
