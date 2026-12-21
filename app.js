@@ -1032,8 +1032,8 @@
       ${
         escucha
           ? `<div class="bloque prueba-publica">
-        <h2>¿Te sirvió?</h2>
-        <p class="cuerpo">Si probaste los módulos o el laboratorio, puedes enviar un comentario breve (unos 2 minutos). Es opcional y no pide crear cuenta aquí: el formulario está alojado en Google.</p>
+        <h2>¿Te sirvió este laboratorio?</h2>
+        <p class="cuerpo">Si probaste los módulos o el laboratorio, puedes contarnos en dos minutos si te resultó útil o qué mejorarías. Es opcional y no requiere crear cuenta en esta web.</p>
         <p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>
       </div>`
           : ""
