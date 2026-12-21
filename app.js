@@ -332,8 +332,8 @@
         <p>Fotos con licencia libre (ver Uso). Cálculos con motor DSP-ACOND 1.0.0, determinista, sin IA en tiempo de ejecución.</p>
         <h2>Acceso</h2>
         <p>El laboratorio web es gratuito y de estudio. No sustituye formación reglada ni el criterio del responsable en planta.</p>
-        <h2>Opinión y visitas</h2>
-        <p>El botón <strong>Dejar mi opinión</strong> en <a href="#uso">Uso</a> abre un formulario de Google: solo guardamos lo que tú escribes, sin cuenta en este sitio. Si activamos un contador de visitas agregadas (GoatCounter), se indica aquí; no usamos datos personales del visitante.</p>
+        <h2>Formulario de opinión</h2>
+        <p>En <a href="#uso">Uso</a> puedes enviar comentarios opcionales por un formulario externo (Google). No hace falta crear cuenta en este sitio.</p>
         <p><a href="#uso">Uso del laboratorio</a></p>
       </div>`;
   }
@@ -364,7 +364,7 @@
       </section>
       ${
         escucha
-          ? `<div class="aviso-beta"><strong>¿Te sirvió?</strong> Cuéntanos en unos 2 minutos (opcional) para seguir mejorando el laboratorio. <a href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a> · <a href="#uso">Compartir y más info</a></div>`
+          ? `<div class="aviso-beta"><strong>¿Te sirvió?</strong> Si practicaste el laboratorio, puedes dejar un comentario breve (opcional). <a href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></div>`
           : ""
       }
       <div class="avance">
@@ -1011,7 +1011,6 @@
     actualizarBarraAuth();
     const C = globalThis.ConfigPublicoDSP || {};
     const base = C.urlPublica || "https://hernan240254.github.io/dsp-acondicionamiento/";
-    const utm = C.enlaceConUtm || ((m) => `${base}?utm_medium=${m}`);
     const form = C.formularioOpinion;
     const escucha = C.escuchaActiva !== false && form;
     const gc = C.goatCounter;
@@ -1021,29 +1020,21 @@
         <p>Material de estudio gratuito en la web. No sustituye el curso oficial ni el criterio del ingeniero en planta.</p>
         <p>El avance de los módulos se guarda <strong>solo en este navegador</strong>. No hay cuentas en servidor. Lee <a href="#legal">términos y privacidad</a>.</p>
         <p>El motor DSP-ACOND 1.0.0 calcula FIR por ventanas, Butterworth, Chebyshev I y notch.</p>
-        <h2>Acceso</h2>
+        <h2>Enlace del laboratorio</h2>
         <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
         <p class="cuerpo muted">En el móvil: menú del navegador (⋮) → <strong>Añadir a pantalla de inicio</strong> para abrirlo como app. En el PC puedes guardar el enlace en favoritos.</p>
+        ${
+          gc
+            ? `<p class="cuerpo muted">Este sitio usa un contador de visitas agregado (sin identificar personas). Detalle en <a href="#legal">términos y privacidad</a>.</p>`
+            : ""
+        }
       </div>
       ${
         escucha
           ? `<div class="bloque prueba-publica">
-        <h2>¿Te sirvió? (escucha abierta)</h2>
-        <p class="cuerpo">Este laboratorio está en internet para que practiques sin instalar nada. Si probaste módulos o el laboratorio, puedes decir en dos minutos si te fue útil: las respuestas van a una planilla que revisamos nosotros (sin pedirte cuenta en esta web).</p>
+        <h2>¿Te sirvió?</h2>
+        <p class="cuerpo">Si probaste los módulos o el laboratorio, puedes enviar un comentario breve (unos 2 minutos). Es opcional y no pide crear cuenta aquí: el formulario está alojado en Google.</p>
         <p class="cuerpo"><a class="btn" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>
-        <h3 class="mod-h3">Compartir el enlace</h3>
-        <p class="cuerpo muted">Si compartes por un canal, estos enlaces ayudan a saber de dónde llegó quien entra (solo estadística del enlace, no datos personales).</p>
-        <ul class="lista-enlaces">
-          <li><strong>WhatsApp:</strong> <a href="${utm("whatsapp")}" target="_blank" rel="noopener">${utm("whatsapp")}</a></li>
-          <li><strong>LinkedIn / red:</strong> <a href="${utm("linkedin")}" target="_blank" rel="noopener">${utm("linkedin")}</a></li>
-          <li><strong>Correo:</strong> <a href="${utm("email")}" target="_blank" rel="noopener">${utm("email")}</a></li>
-        </ul>
-        <h3 class="mod-h3">Visitas en la página</h3>
-        <p class="cuerpo">${
-          gc
-            ? "Contamos visitas de forma agregada (sin identificar personas) con GoatCounter."
-            : "Próximo paso opcional: activar un contador de visitas agregadas (GoatCounter). Mientras tanto puedes ver en Google Search Console si Google muestra el sitio en búsquedas."
-        }</p>
       </div>`
           : ""
       }
