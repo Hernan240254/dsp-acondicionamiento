@@ -287,10 +287,14 @@ pre, .mono {
 }
 .ejemplo-caso .kicker { margin: 0 0 0.35rem; }
 .ejemplo-caso .cuerpo { margin: 0; font-size: 0.98rem; line-height: 1.65; }
-.bloque.lectura .cuerpo, .en-planta .cuerpo { line-height: 1.82; margin: 0 0 1.1rem; max-width: 44rem; font-size: 1.02rem; text-align: justify; text-justify: inter-word; hyphens: auto; }
-.mod-intro { font-size: 1.05rem; line-height: 1.75; margin: 0.5rem 0 1.35rem; max-width: 44rem; text-align: justify; text-justify: inter-word; hyphens: auto; }
-.escena-planta .cuerpo { text-align: justify; text-justify: inter-word; hyphens: auto; max-width: 44rem; }
-.bloque > .cuerpo:not(.muted) { text-align: justify; text-justify: inter-word; hyphens: auto; max-width: 44rem; }
+.bloque.lectura .cuerpo { line-height: 1.82; margin: 0 0 1.1rem; font-size: 1.02rem; text-align: left; hyphens: none; }
+.en-planta .cuerpo { line-height: 1.82; margin: 0 0 1.1rem; max-width: 44rem; font-size: 1.02rem; text-align: justify; text-justify: inter-word; hyphens: auto; }
+.mod-intro { font-size: 1.05rem; line-height: 1.75; margin: 0.5rem 0 1.35rem; text-align: left; hyphens: none; }
+.escena-planta .cuerpo { text-align: left; hyphens: none; }
+.bloque > .cuerpo:not(.muted) { text-align: left; hyphens: none; }
+@media (min-width: 56rem) {
+  .bloque.lectura { padding: 1.4rem 1.85rem; }
+}
 .ritmo { font-size: 0.98rem; color: var(--tinta-dim); font-style: italic; margin: 0.25rem 0 1.5rem; max-width: 42rem; }
 .cuerpo.cierre { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--linea); color: var(--tinta-dim); }
 .mod-h3 { font-family: var(--serif); font-size: 1.2rem; margin: 1.35rem 0 0.5rem; }
