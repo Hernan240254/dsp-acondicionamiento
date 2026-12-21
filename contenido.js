@@ -63,7 +63,7 @@
       labTitulo: "Lo que registra el instrumento",
       labGuia:
         "En el espectro obtenido a fs = 2000 Hz deben identificarse claramente los picos de 30 Hz (eje) y 60 Hz (red). Una prueba práctica de diagnóstico consiste en reducir fs: si al cambiar la frecuencia de muestreo los picos se desplazan de posición, estás observando aliasing y no un cambio real en el comportamiento de la máquina.",
-      labEscenario: "instrumento",
+      labEscenario: "vibracion",
       quiz: [
         { p: "Con fs = 2 kHz, ¿cuál es Nyquist?", ok: 1, ops: ["2 kHz", "1 kHz", "500 Hz"] },
         { p: "x[n] es…", ok: 0, ops: ["La señal ya muestreada", "Siempre una senoide", "El ruido de red"] },
