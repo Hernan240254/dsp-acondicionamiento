@@ -24,13 +24,12 @@
       video: V_LINEA,
       poster: P_LINEA,
       audio: A_HUM,
-      oir: "Oír el zumbido (red + máquina)",
+      oir: "Oír el ambiente de planta",
       titulo: "El oído mezcla; el espectro separa",
-      pie: "Máquina en marcha. Juntos suenan red, variador y nave. En el espectro: raya en 60 Hz (red), a veces peine del VFD, y 30 Hz del eje.",
+      pie:
+        "Máquina en marcha: en el ambiente se superponen red eléctrica, variador y nave, mientras el espectro separa la componente de 30 Hz del eje, la raya de 60 Hz y los armónicos del VFD.",
       historia:
-        "En este laboratorio el caso fijo es: 30 Hz de giro tapado por 60 Hz de red. El variador, al arrancar, añade un peine de armónicos por tierra o cables paralelos. La deriva es otra cosa: el cero del instrumento se va despacio. Tres firmas, tres filtros.",
-      consejo:
-        "Pregunta: ¿raya fija (notch), peine al arrancar (pasabajos + cableado) o cero que se va (pasaaltos)? Luego abre el laboratorio.",
+        "En planta es frecuente que, al arrancar el variador de velocidad, el registro del acelerómetro se llene de ruido aun cuando el HMI no reporte alarmas. Ante ese escenario, subir la ganancia del canal no resuelve el problema, porque amplifica por igual la señal útil y la perturbación. El primer paso es revisar el espectro, el apantallamiento y la puesta a tierra para determinar si predomina una raya fija (notch), un peine de armónicos que aparece al arrancar (cableado y pasabajos) o un desplazamiento lento del cero (pasaaltos).",
     },
     fir: {
       video: V_LINEA,

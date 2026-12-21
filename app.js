@@ -470,11 +470,6 @@
           <p class="kicker">Qué hacer ahora</p>
           <p class="cuerpo"><strong>Módulo ${m.n} cerrado.</strong> Puedes pasar al siguiente o repasar el laboratorio.</p>
           <div class="acciones">
-            ${
-              idxModulo(m.id) < MODULOS.length - 1
-                ? `<a class="btn" id="quiz-sig" href="#m/${MODULOS[idxModulo(m.id) + 1].id}">Siguiente módulo →</a>`
-                : `<a class="btn" href="#examen">Ir al examen →</a>`
-            }
             <a class="btn sec" href="#modulos">Ver todos los módulos</a>
             <a class="btn linea" href="#lab">Abrir laboratorio</a>
           </div>

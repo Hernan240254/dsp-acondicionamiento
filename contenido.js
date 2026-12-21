@@ -42,13 +42,13 @@
         {
           titulo: "Qué es una muestra",
           parrafos: [
-            "Mientras el osciloscopio representa una función continua del tiempo x(t), el conversor A/D evalúa y cuantiza esa tensión a intervalos uniformes T = 1/fs. Para fs = 2000 Hz el periodo de muestreo es T = 0,5 ms, generando la secuencia discreta x[0], x[1], x[2], …, que constituye el único dato de entrada disponible para el filtro digital.",
+            "Mientras el osciloscopio representa una función continua del tiempo x(t), el conversor A/D toma el valor de esa tensión a intervalos uniformes de muestreo T = 1/fs; para fs = 2000 Hz el periodo es T = 0,5 ms y la secuencia discreta x[0], x[1], x[2], … es lo que el filtro digital procesa. La cuantización —el redondeo de cada muestra al nivel permitido por la resolución en bits del ADC— es un paso distinto: define el error de amplitud, no el instante en que se toma cada muestra.",
           ],
         },
         {
           titulo: "Teorema de muestreo y frecuencia de Nyquist",
           parrafos: [
-            "Para reconstruir una señal sin ambigüedad, la frecuencia de muestreo debe ser al menos el doble de la frecuencia máxima presente en la señal continua antes del ADC. Con fs = 2000 Hz, el límite teórico sin distorsión por muestreo es la frecuencia de Nyquist: fs/2 = 1000 Hz.",
+            "Para reconstruir una señal sinusoidal sin ambigüedad, la frecuencia de muestreo debe ser estrictamente mayor que el doble de la frecuencia máxima presente en la señal continua antes del ADC (fs > 2·fmax). En el límite fs = 2·fmax una senoide muestreada en sus cruces por cero puede producir solo muestras nulas. Con fs = 2000 Hz, el tope de banda sin plegamiento por muestreo es la frecuencia de Nyquist: fs/2 = 1000 Hz.",
             "Tanto la vibración del eje (30 Hz) como el tono de red (60 Hz) se encuentran muy por debajo de 1000 Hz, por lo que este caso está correctamente muestreado si el canal analógico está bien acondicionado. En cambio, si existiera una componente de 1200 Hz sin un filtro anti-alias analógico previo al ADC, su energía se plegaría dentro de la banda visible y aparecería falsamente en |2000 − 1200| = 800 Hz. A este fenómeno se le denomina aliasing y, una vez producido en el muestreo, ningún filtro FIR o IIR posterior puede eliminarlo.",
           ],
         },
@@ -60,9 +60,6 @@
           ],
         },
       ],
-      vida:
-        "Ante picos «imposibles» en el espectro, verifica muestreo y anti-alias antes de probar familias de filtros.",
-      vidaConsejo: "Si la frecuencia no cuadra con la física del equipo, sospecha alias o fs mal elegida.",
       labTitulo: "Lo que registra el instrumento",
       labGuia:
         "En el espectro obtenido a fs = 2000 Hz deben identificarse claramente los picos de 30 Hz (eje) y 60 Hz (red). Una prueba práctica de diagnóstico consiste en reducir fs: si al cambiar la frecuencia de muestreo los picos se desplazan de posición, estás observando aliasing y no un cambio real en el comportamiento de la máquina.",
@@ -78,44 +75,49 @@
       n: "02",
       titulo: "Ruido de planta",
       foto: "red",
-      gancho: "60 Hz de red, suciedad del variador y deriva lenta: tres problemas, tres filtros distintos.",
-      ritmoModulo: "Mira el espectro: una raya fina, una familia de rayas, o un nivel que se va despacio.",
+      gancho:
+        "Interferencia de red en 60 Hz, armónicos de conmutación del variador y deriva lenta del sensor: tres firmas espectrales distintas que exigen estrategias de filtrado diferentes.",
       intro:
-        "La señal útil casi nunca viaja sola. En el mismo registro conviven el tono de la red, armónicos del variador, deriva del sensor y ruido de fondo. Si no reconoces cuál es cuál, aplicas el filtro equivocado.",
-      ejemplo:
-        "Mismo motor: 1800 rpm → 30 Hz (pico 1× del eje). En el espectro suele aparecer también una raya en 60 Hz, a menudo más alta que la de 30 Hz. Eso no es que el motor gire a 3600 rpm: es interferencia de la red. El notch ataca 60 Hz; el 30 Hz debe quedarse.",
+        "En un entorno industrial, la señal útil rara vez llega limpia al conversor A/D. En un mismo registro conviven la componente mecánica del equipo, el acoplamiento de la red eléctrica, el ruido de conmutación de variadores de velocidad (VFD), desplazamientos lentos del nivel de referencia y ruido de fondo de banda ancha. Identificar primero la firma de cada perturbación en el espectro evita aplicar un filtro que resulte ineficaz o que distorsione la información que se busca medir.",
       secciones: [
+        {
+          titulo: "Caso de referencia de este módulo",
+          parrafos: [
+            "Retomamos el mismo motor de 1800 rpm (componente fundamental 1× en 30 Hz) muestreado a fs = 2000 Hz. En el registro aparece una raya estrecha en 60 Hz cuya amplitud puede superar incluso a la de 30 Hz; ese pico no implica que el eje gire a 3600 rpm, sino que suele deberse a acoplamiento de la red eléctrica. En el espectro, el objetivo es distinguir tres patrones: una raya fina (tono de red), una familia de rayas o peine (variador) y un nivel base que se desplaza lentamente (deriva).",
+          ],
+          nota:
+            "El material audiovisual siguiente ilustra el entorno industrial; el diagnóstico numérico corresponde a este caso de referencia.",
+        },
+      ],
+      seccionesPostPlanta: [
         {
           titulo: "Tono de red (50 o 60 Hz)",
           parrafos: [
-            "La red deja una raya estrecha en 50 o 60 Hz (y a veces armónicos 120, 180…). En vibración esa raya tapa el 1× del eje.",
-            "Un notch IIR en 60 Hz recorta esa frecuencia y deja el resto de baja frecuencia. Después sí puedes leer 30 Hz (1×) y 60 Hz mecánico (2×) sin confundirlos con la red.",
+            "La alimentación eléctrica induce con frecuencia una raya muy estrecha en 50 o 60 Hz (y, en algunos casos, armónicos en 120 o 180 Hz) que puede ocultar componentes cercanas de baja frecuencia. Un filtro notch IIR centrado en 60 Hz atenúa esa banda angosta manteniendo casi intacta la respuesta en 30 Hz (1× del eje).",
+            "Conviene recordar una precaución práctica: si el eje gira exactamente a 1800 rpm (30 Hz), su segundo armónico mecánico (2×) coincide también en 60 Hz, de modo que el notch atenúa cualquier energía en esa frecuencia sin distinguir su origen eléctrico o mecánico. Para diferenciar ambos en campo suele aprovecharse el deslizamiento real de los motores de inducción con mayor resolución espectral, o se verifica el espectro cambiando la carga y energizando o deteniendo el equipo.",
           ],
         },
         {
-          titulo: "Variador (VFD)",
+          titulo: "Variador de velocidad (VFD)",
           parrafos: [
-            "El variador conmuta a kilohertz. No es una sola raya: es un peine de armónicos. Si el cable de señal corre junto al de potencia, ese peine se cuela en la medida.",
-            "Además de tierra y separación de cables, suele hacer falta un pasabajos (por ejemplo cortar por encima de 500 Hz si tu vibración útil está debajo).",
+            "La etapa de conmutación de un variador genera un peine de armónicos típicamente en el rango de kilohertz. Cuando los cables de señal corren paralelos a los de potencia o falta una referencia adecuada de tierra y blindaje, esa energía se acopla a la medición.",
+            "La corrección combina medidas físicas (separación y apantallamiento) con filtrado: primero un filtro analógico anti-alias antes del ADC para evitar que las componentes superiores a fs/2 = 1000 Hz se plieguen dentro del espectro útil, y luego un pasabajos digital (por ejemplo, con corte en 500 Hz cuando toda la vibración de interés está por debajo) para limpiar lo que quede dentro de la banda digitalizada.",
           ],
         },
         {
-          titulo: "Deriva y granulado",
+          titulo: "Deriva de baja frecuencia y ruido de banda ancha",
           parrafos: [
-            "Deriva: el cero del instrumento se va despacio (offset). Se trata con pasaaltos muy bajo o restando la media, no con un notch.",
-            "Ruido granulado en todo el espectro: el notch no lo quita. Hace falta mejor apantallamiento, más señal útil o promediar si el proceso lo permite.",
+            "La deriva consiste en un desplazamiento lento del nivel de referencia (componente DC o muy baja frecuencia) causado, por ejemplo, por temperatura o polarización del sensor; se corrige restando la media del registro o aplicando un pasaaltos de frecuencia de corte muy baja, nunca con un notch.",
+            "Por su parte, el ruido granulado repartido de forma continua en todo el espectro no desaparece con un filtro estrecho: requiere mejorar el apantallamiento y la relación señal-ruido en origen, restringir el ancho de banda a la zona útil o promediar múltiples adquisiciones si el fenómeno es repetitivo.",
           ],
         },
       ],
-      cierre: "Antes de pulsar Calcular: ¿el problema es una raya (notch), un peine (pasabajos + cableado) o un cero que se va (pasaaltos)?",
-      vida:
-        "Al arrancar el variador el acelerómetro se inunda y el HMI sigue en OK. Mira espectro y tierra; no subas ganancia a ciegas.",
-      vidaConsejo: "Si al subir ganancia crece todo el ruido, solo amplificas el problema.",
+      labTitulo: "Lo que registra el instrumento",
       labGuia:
-        "Escenario de vibración: 30 Hz + 60 Hz juntos. Aplica notch en 60 Hz y compara el espectro antes y después. El 30 Hz debe seguir ahí.",
+        "En el escenario vibración conviven 30 Hz y 60 Hz. Antes de pulsar Calcular, identifica qué patrón observas: una raya fija (notch), un peine de armónicos (cableado + pasabajos) o un cero que se desplaza lentamente (pasaaltos o resta de media). Aplica luego el notch en 60 Hz y verifica en el espectro que el pico de 30 Hz permanezca prácticamente sin atenuación.",
       labEscenario: "vibracion",
       quiz: [
-        { p: "Un tono de 60 Hz se ataca mejor con…", ok: 1, ops: ["Un FIR de orden 4", "Un notch IIR", "Subir la ganancia"] },
+        { p: "Un tono de red de 60 Hz se ataca mejor con…", ok: 1, ops: ["Un FIR de orden 4", "Un notch IIR", "Subir la ganancia"] },
         { p: "El VFD suele meter…", ok: 0, ops: ["Armónicos de conmutación", "Solo continua pura", "Una senoide de 1 Hz"] },
         { p: "La deriva DC es…", ok: 2, ops: ["Un tono de Nyquist", "Alias de 60 Hz", "Un desplazamiento lento"] },
       ],
