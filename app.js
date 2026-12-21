@@ -399,18 +399,27 @@
     `;
   }
 
+  function htmlSeccionesModulo(secciones) {
+    if (!secciones || !secciones.length) return "";
+    return secciones
+      .map(
+        (s) =>
+          `${s.titulo ? `<h3 class="mod-h3">${s.titulo}</h3>` : ""}${(s.parrafos || []).map((p) => `<p class="cuerpo">${p}</p>`).join("")}${s.nota ? `<p class="nota">${s.nota}</p>` : ""}`
+      )
+      .join("");
+  }
+
   function pintarModulo(id) {
     const m = MODULOS.find((x) => x.id === id) || MODULOS[0];
     const planta = (globalThis.PlantaDSP && globalThis.PlantaDSP[m.id]) || null;
     setNav("modulos");
+    const tienePostPlanta = Boolean(m.seccionesPostPlanta && m.seccionesPostPlanta.length);
     const cuerpo = m.secciones
-      ? m.secciones
-          .map(
-            (s) =>
-              `${s.titulo ? `<h3 class="mod-h3">${s.titulo}</h3>` : ""}${(s.parrafos || []).map((p) => `<p class="cuerpo">${p}</p>`).join("")}`
-          )
-          .join("")
+      ? htmlSeccionesModulo(m.secciones)
       : (m.teoria || []).map((t) => `<p class="cuerpo">${t}</p>`).join("");
+    const cuerpoPost = tienePostPlanta ? htmlSeccionesModulo(m.seccionesPostPlanta) : "";
+    const pieCierre = m.cierre ? `<p class="cuerpo cierre">${m.cierre}</p>` : "";
+    const bloqueLectura = (html) => (html ? `<div class="bloque lectura">${html}</div>` : "");
     const escena = planta
       ? `<section class="escena-planta">
         <p class="kicker">Contexto de planta</p>
@@ -420,7 +429,7 @@
           <figcaption>${planta.pie}</figcaption>
         </figure>
         <p class="cuerpo">${planta.historia}</p>
-        <p class="nota">${planta.consejo}</p>
+        ${planta.consejo ? `<p class="nota">${planta.consejo}</p>` : ""}
         <div class="acciones">
           <button type="button" class="btn" id="oir-planta">${planta.oir}</button>
           <button type="button" class="btn linea" id="parar-planta">Silencio</button>
@@ -433,10 +442,11 @@
       <h1>${m.titulo}</h1>
       <p class="lead">${m.gancho}</p>
       ${m.intro ? `<p class="mod-intro">${m.intro}</p>` : ""}
-      <div class="bloque lectura">${cuerpo}${m.cierre ? `<p class="cuerpo cierre">${m.cierre}</p>` : ""}</div>
+      ${bloqueLectura(tienePostPlanta ? cuerpo : cuerpo + pieCierre)}
       ${escena}
+      ${tienePostPlanta ? bloqueLectura(cuerpoPost + pieCierre) : ""}
       <div class="bloque">
-        <h2>Lo que vería el instrumento</h2>
+        <h2>${m.labTitulo || "Lo que vería el instrumento"}</h2>
         <p class="cuerpo">${m.labGuia || "Registro del instrumento (misma fs). Compáralo con el ejemplo de arriba."}</p>
         <div class="acciones">
           <button type="button" class="btn" id="abrir-lab-mod">Abrir laboratorio de este caso</button>

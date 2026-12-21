@@ -14,13 +14,11 @@
       video: V_NAVE,
       poster: P_NAVE,
       audio: A_NAVE,
-      oir: "Escuchar ambiente de la nave (referencia sonora)",
-      titulo: "Dónde se mide",
-      pie: "Vista de una nave en producción: el transductor va en el equipo, no en el cuaderno del curso.",
+      oir: "Oír el ambiente de planta",
+      titulo: "El sensor está en la máquina",
+      pie: "Nave en producción: el acelerómetro o el encoder van en el equipo; el instrumento digitaliza después.",
       historia:
-        "En servicio, la secuencia digital es el último eslabón de una cadena física: punto de medida, cable al acondicionador, ajuste de ganancia y recién el ADC. Confirmar rpm del eje y el estado del cableado forma parte del mismo oficio que elegir fs en el instrumento.",
-      consejo:
-        "El audio y el video recuerdan el entorno; las definiciones y el caso numérico están en el texto de arriba.",
+        "En campo, el trabajo no comienza con la secuencia x[n], sino con la instalación física: montar correctamente el acelerómetro o el encoder sobre la carcasa, verificar la velocidad real del eje (1800 rpm → 30 Hz) y asegurar la integridad del cableado hasta el tablero. Solo cuando esa señal llega limpia y estable al ADC comienza la captura cada 0,5 ms.",
     },
     ruido: {
       video: V_LINEA,
